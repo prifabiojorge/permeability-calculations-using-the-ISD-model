@@ -1,0 +1,136 @@
+; ============================================================================
+; RNEMD ULTRA-SLOW PULLING - CNFD MEMBRANE PERMEABILITY
+; ============================================================================
+; Purpose: Characterize position-dependent diffusion profile D_⊥(z)
+; Method: Reverse Non-Equilibrium MD (ultra-slow pulling)
+; Author: Antigravity OS / jferreir
+; Date: 2026-02-01
+; ============================================================================
+
+; RUN CONTROL
+; ============================================================================
+integrator               = md
+dt                       = 0.002        ; 2 fs timestep
+nsteps                   = 120000000    ; 240 ns (120M × 2fs) - Covers z=2.3→4.6 nm
+comm-mode                = Linear       ; remove center of mass motion
+nstcomm                  = 100          ; frequency for COM removal
+
+; OUTPUT CONTROL (save every 2 ps)
+; ============================================================================
+nstxout                  = 0            ; don't save coordinates (large files)
+nstvout                  = 0            ; don't save velocities
+nstfout                  = 0            ; don't save forces
+nstlog                   = 5000         ; 10 ps
+nstenergy                = 1000         ; 2 ps (energy file)
+nstxout-compressed       = 1000         ; 2 ps (compressed trajectory)
+compressed-x-grps        = System       ; save all atoms
+
+; NEIGHBOR SEARCHING
+; ============================================================================
+cutoff-scheme            = Verlet
+nstlist                  = 20           ; update neighbor list every 40 fs
+rlist                    = 1.0          ; short-range cutoff (nm)
+pbc                      = xyz          ; periodic boundary conditions
+
+; ELECTROSTATICS
+; ============================================================================
+coulombtype              = PME          ; Particle Mesh Ewald
+rcoulomb                 = 1.0          ; short-range electrostatic cutoff
+fourierspacing           = 0.12         ; FFT grid spacing
+pme-order                = 4            ; cubic interpolation
+ewald-rtol               = 1e-5         ; relative strength of direct potential
+
+; VAN DER WAALS
+; ============================================================================
+vdwtype                  = Cut-off
+rvdw                     = 1.0          ; short-range VdW cutoff
+vdw-modifier             = Force-switch
+rvdw-switch              = 0.8          ; start switching at 0.8 nm
+DispCorr                 = no           ; no long-range dispersion correction
+
+; TEMPERATURE COUPLING (V-rescale for stability)
+; ============================================================================
+tcoupl                   = V-rescale
+tc-grps                  = CNFD POPC POPE CHL1 PSM TIP3 POT CLA
+tau_t                    = 0.1   0.1   0.1   0.1   0.1  0.1  0.1  0.1
+ref_t                    = 310   310   310   310   310  310  310  310
+
+; PRESSURE COUPLING (DESLIGADO DURANTE PULLING)
+; ============================================================================
+pcoupl                   = no           ; CRITICAL: no barostat during pulling
+
+; CONSTRAINTS
+; ============================================================================
+constraints              = h-bonds      ; constrain H-bonds
+constraint-algorithm     = LINCS
+lincs-order              = 6            ; 6th order expansion
+lincs-iter               = 1            ; 1 iteration
+lincs-warnangle          = 30           ; warn if angle > 30°
+
+; VELOCITY GENERATION
+; ============================================================================
+gen-vel                  = no           ; continue from previous simulation
+gen-temp                 = 310
+gen-seed                 = -1
+
+; ============================================================================
+; PULLING CONFIGURATION (ULTRA-SLOW RNEMD)
+; ============================================================================
+pull                     = yes
+pull-ngroups             = 2            ; CNFD and reference
+pull-ncoords             = 1            ; 1 pull coordinate
+
+; Group 1: CNFD molecule
+pull-group1-name         = CNFD
+pull-group1-pbcatom      = 0
+
+; Group 2: Center of mass of membrane (reference)
+pull-group2-name         = Membrane_COM
+pull-group2-pbcatom      = 10303       ; Central atom of Membrane_COM (~20606/2)
+
+; Pull coordinate 1: Z-direction (membrane normal)
+pull-coord1-type         = umbrella     ; harmonic potential
+pull-coord1-geometry     = direction    ; pull along vector
+pull-coord1-groups       = 1 2          ; pull group 1 relative to group 2
+pull-coord1-dim          = N N Y        ; only Z dimension
+pull-coord1-vec          = 0 0 1        ; pull along +Z
+pull-coord1-rate         = 0.00001      ; 0.00001 nm/ps = 10 m/s (ULTRA-SLOW)
+pull-coord1-k            = 500          ; kJ/(mol·nm²) - restraint force constant
+pull-coord1-start        = yes          ; use initial COM distance
+pull-pbc-ref-prev-step-com = yes
+
+; PULL OUTPUT FILES (CRITICAL FOR ANALYSIS)
+; ============================================================================
+pull-nstxout             = 100          ; save pullx.xvg every 200 fs (0.2 ps)
+pull-nstfout             = 100          ; save pullf.xvg every 200 fs (CRITICAL!)
+
+; ============================================================================
+; NOTES FOR USER
+; ============================================================================
+; 1. ULTRA-SLOW RATE: v = 0.00001 nm/ps traverses 2.3 nm in 240 ns
+;    - This ensures quasi-equilibrium conditions (essential for D_⊥ calculation)
+;    - Starting at z=2.3 nm (interface) → z=4.6 nm (membrane core)
+;
+; 2. FORCE CONSTANT: k = 500 kJ/(mol·nm²) is SOFT enough to avoid artifacts
+;    - Compare to umbrella sampling (k = 1000): 2× softer
+;
+; 3. EXPECTED OUTPUTS:
+;    - rnemd_pullf.xvg: Force vs time [columns: time, z_position, force]
+;    - rnemd_pullx.xvg: Position vs time [columns: time, z_position]
+;    - Both needed for D_⊥(z) = k_B T × v / F_friction(z)
+;
+; 4. TEMPERATURE COUPLING: V-rescale is kept ON (unlike pure NVE RNEMD)
+;    - Rationale: membrane systems require gentle thermostating
+;    - This is a "hybrid NEMD" approach (acceptable for D_⊥ profiling)
+;
+; 5. RUNTIME: 240 ns @ 2 fs/step = 120M steps
+;    - GPU: ~60-84 hours wall time (estimate for COARACI gpu-x)
+;    - Output size: ~60-80 GB (compressed XTC + EDR + XVG)
+;    - Covers: interface (z=2.3) → membrane core (z=4.6)
+;
+; 6. STARTING CONFIGURATION: Use equilibrated frame from umbrella sampling
+;    - REQUIRED: conf_23.gro (z ≈ 2.3 nm, headgroups/interface region)
+;
+; 7. ANALYSIS: Use analyze_rnemd.py (provided separately)
+; ============================================================================
+
