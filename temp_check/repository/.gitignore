@@ -1,0 +1,18 @@
+*.xtc
+*.trr
+*.cpt
+*.edr
+*.tpr
+*.log
+*.err
+*.out
+*.xvg
+*.pyc
+__pycache__
+*.swp
+.DS_Store
+# Exclude large raw data files but keep processed .dat files
+*_raw.dat
+*_traj.dat
+*_window*.dat
+windows_*.dat

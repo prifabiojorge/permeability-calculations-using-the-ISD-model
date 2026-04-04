@@ -1,0 +1,54 @@
+pubs.acs.org/jcim
+
+Editorial
+
+Editorial: Method and Data Sharing and Reproducibility of Scientific Results
+
+Cite This: J. Chem. Inf. Model. 2020, 60, 5868-5869
+
+Read Online
+
+Downloaded via 177.74.63.60 on March 23, 2026 at 12:02:43 (UTC). See https://pubs.acs.org/sharingguidelines for options on how to legitimately share published articles.
+
+ACCESS
+
+Metrics & More
+
+Article Recommendations
+
+T he importance of data and method sharing to ensure the reproducibility of published results and observations has been the topic of intense discussions within the computational chemistry and biology research community. The core issue relates to the question if a published computational work can be reproduced by another researcher using the input details provided in the publication. For a work to be entirely reproducible two requirements are necessary: all data used must be accessible and all methods must be unambiguously described. For computational methods, this also means that the software must be at least temporarily freely available for evaluation purposes. If these two criteria are not met then a work is, in the strictest sense, not reproducible. However, there are circumstances, where the specific data must be kept confidential, yet methods are transparent, and the confidential data are not needed to reproduce essential results.
+In an effort to support the reproducibility of published work, the Editors of the Journal of Chemical Information and Modeling (JCIM) have agreed on the following transparent policy for sharing scientific results as the best trade-off between reproducibility and, in some cases, the necessity to protect intellectual property and/or proprietary data.
+ REQUIREMENTS FOR DATA SHARING
+As a general rule, data, including all molecular structures and their properties or activities, should be made available in a machine-readable format as Supporting Information or via a publicly available repository without infringements or restrictions. If more appropriate, scripts could be provided that extract the data used from freely available, public data sources. Data used for validation must be made available or be extractable from open source data resources with precisely specified selection and filter criteria accompanied by the appropriate metadata where needed. Examples include but are not limited to parameter files, input files, and output files. Confidential data can be used in a publication, however, only if this data is not required to reproduce essential results or illustrate the reported methodology and findings.
+ REQUIREMENTS FOR SHARING NOVEL METHODS
+All novel methods should be comprehensively described in the methods section of an article using means such as pseudo code or detailed workflow descriptions where appropriate. The method description should be accompanied by the full set of associated parameters in a machine-readable format. In addition, authors are encouraged to provide source code containing the new methods via a publicly accessible service
+
+distributed under an open source license (e.g., GitHub, etc.). The published manuscript should provide explicit instructions concerning software accessibility (e.g., open access via GitHub or similar services or via a free or paid license).
+For novel algorithms and methods developed and implemented in software packages that are not available without a license (commercial or academic), a license should be made available for reviewers for evaluation purposes only and for a limited time frame free of charge using, for example, distributed object codes, web services, or containers. For the manuscript review process, software accessibility must be enabled anonymously.
+ REQUIREMENTS FOR EXISTING SOFTWARE
+If specific software from third parties were used, software packages and versions should be clearly identified. The software description should be accompanied by the clear description of all workflows and a full set of associated parameters in a machine-readable format. For research being performed using open access software, the reference to the location of the version used in the manuscript should be provided. If commercial software was used, the version used in the study and the linkage to the vendor's software distribution page should be included.
+JCIM expects the authors to be transparent about the availability of the data (including third party data), clarity of the methodologies and software, and reproducibility of the presented work. Therefore, authors are required to provide information about the data and software described and used in their manuscript in a separate Data and Software Availability section at the end of the manuscript. If the authors have reasons not to share data and software freely, they should state this reason (e.g., data is considered proprietary by their organization) but explain why their work has unique scientific value without sharing the data or point out how this confidential data are not needed to reproduce essential results. Authors are encouraged to provide trial software licenses to interested readers after the paper is published.
+This requirement will go in effect on January 1, 2021.
+Published: December 28, 2020
+
+© 2020 American Chemical Society
+
+5868
+
+https://dx.doi.org/10.1021/acs.jcim.0c01389 J. Chem. Inf. Model. 2020, 60, 5868-5869
+
+Journal of Chemical Information and Modeling
+Sincerely, The Editors of JCIM Kenneth M. Merz, Jr. orcid.org/0000-0001-9139-5893 Rommie Amaro orcid.org/0000-0002-9275-9553 Zoe Cournia orcid.org/0000-0001-9287-364X Matthias Rarey orcid.org/0000-0002-9553-6531 Thereza Soares orcid.org/0000-0002-5891-6906 Alexander Tropsha orcid.org/0000-0003-3802-8896 Habibah A. Wahab orcid.org/0000-0002-8353-8679 Renxiao Wang orcid.org/0000-0003-0485-0259
+ AUTHOR INFORMATION
+Complete contact information is available at: https://pubs.acs.org/10.1021/acs.jcim.0c01389
+Notes Views expressed in this editorial are those of the authors and not necessarily the views of the ACS.
+
+pubs.acs.org/jcim
+
+Editorial
+
+5869
+
+https://dx.doi.org/10.1021/acs.jcim.0c01389 J. Chem. Inf. Model. 2020, 60, 5868-5869
+
+

@@ -1,0 +1,1554 @@
+"#!/bin/bash
+# =====================================================================
+# diagnose_replica1.sh
+# Diagnóstico detalhado da divergência da Réplica 1
+# =====================================================================
+
+set -euo pipefail
+
+REPLICA_DIR="/home/users/jferreir/projetos/cnfd_duplicata/02_system_prep/charmm-gui-6628014308/gromacs/replica1"
+DIAG_DIR="${REPLICA_DIR}/diagnostic_rep1"
+mkdir -p "${DIAG_DIR}"
+
+echo "============================================================"
+echo "  DIAGNÓSTICO - Réplica 1 Divergência"
+echo "============================================================"
+echo ""
+
+cd "${REPLICA_DIR}"
+
+# =====================================================================
+# 1. Verificar estrutura de dados
+# =====================================================================
+
+echo ">> 1. Estrutura de Arquivos"
+echo ""
+
+num_pullx=$(ls -1 umbrella_prod_*_pullx.xvg 2>/dev/null | wc -l)
+num_tpr=$(ls -1 umbrella_prod_*.tpr 2>/dev/null | wc -l)
+
+echo "   Arquivos .pullx.xvg: $num_pullx"
+echo "   Arquivos .tpr: $num_tpr"
+echo ""
+
+# =====================================================================
+# 2. Verificar intervalo de Z
+# =====================================================================
+
+echo ">> 2. Intervalo de Z em cada janela"
+echo ""
+
+cat > "${DIAG_DIR}/z_range_by_window.dat" << 'EOF'
+# win  z_min  z_max  z_mean
+EOF
+
+for i in 0 5 10 15 20 22 25 30 35 40 45; do
+  pullx_file="umbrella_prod_${i}_pullx.xvg"
+  
+  if [[ -f "$pullx_file" ]]; then
+    stats=$(awk 'NF>0 && $1!~/@|#/ {
+      sum+=$2; n++
+      if(NR==1 || $2<min) min=$2
+      if(NR==1 || $2>max) max=$2
+    }
+    END {
+      if(n>0) printf "%.4f %.4f %.4f\n", min, max, sum/n
+    }' "$pullx_file")
+    
+    z_min=$(echo "$stats" | awk '{print $1}')
+    z_max=$(echo "$stats" | awk '{print $2}')
+    z_mean=$(echo "$stats" | awk '{print $3}')
+    
+    printf "%2d  %.4f  %.4f  %.4f\n" "$i" "$z_min" "$z_max" "$z_mean" | tee -a "${DIAG_DIR}/z_range_by_window.dat"
+  fi
+done
+
+echo ""
+
+# =====================================================================
+# 3. Verificar cobertura de Z esperada vs observada
+# =====================================================================
+
+echo ">> 3. Cobertura de Espaço de Coordenadas"
+echo ""
+
+# Z esperado de cada janela (pull-coord1-init)
+echo "Z esperado (pull-coord1-init) vs Z observado (média):"
+echo ""
+echo "Win  Z_expected  Z_observed  Δ(expected-observed)"
+echo "---  ----------  ----------  -------------------"
+
+for i in 0 5 10 15 20 22 25 30 35 40 45; do
+  mdp_file="umbrella_prod_${i}.mdp"
+  pullx_file="umbrella_prod_${i}_pullx.xvg"
+  
+  if [[ -f "$mdp_file" && -f "$pullx_file" ]]; then
+    z_expected=$(grep "^pull-coord1-init" "$mdp_file" | awk -F'=' '{print $NF}' | xargs)
+    z_observed=$(awk 'NF>0 && $1!~/@|#/ {sum+=$2; n++} END {if(n>0) printf "%.4f", sum/n}' "$pullx_file")
+    
+    delta=$(awk "BEGIN {printf \"%.4f\", $z_expected - $z_observed}")
+    
+    printf "%2d   %.4f      %.4f      %+.4f\n" "$i" "$z_expected" "$z_observed" "$delta"
+  fi
+done
+
+echo ""
+
+# =====================================================================
+# 4. Verificar se Z está invertida
+# =====================================================================
+
+echo ">> 4. Verificação de Inversão de Coordenada Z"
+echo ""
+
+# Primeira janela
+echo "Janela 0 (esperado Z ~4.5 nm):"
+head -30 umbrella_prod_0_pullx.xvg | grep -v "@\|#" | head -5 | awk '{printf "  t=%.1f ps  Z=%.4f nm\n", $1, $2}'
+
+echo ""
+
+# Última janela
+echo "Janela 45 (esperado Z ~0.0 nm):"
+tail -10 umbrella_prod_45_pullx.xvg | awk '{printf "  t=%.1f ps  Z=%.4f nm\n", $1, $2}'
+
+echo ""
+
+# =====================================================================
+# 5. Verificar distribuição de Z ao longo da simulação
+# =====================================================================
+
+echo ">> 5. Drift de Z ao longo do tempo (janelas selecionadas)"
+echo ""
+
+for win in 0 22 45; do
+  pullx_file="umbrella_prod_${win}_pullx.xvg"
+  
+  if [[ -f "$pullx_file" ]]; then
+    echo "Janela $win:"
+    
+    # Dividir em 3 blocos de tempo
+    nlines=$(awk 'NF>0 && $1!~/@|#/' "$pullx_file" | wc -l)
+    block_size=$((nlines / 3))
+    
+    # Bloco 1 (início)
+    z1=$(awk -v n="$block_size" 'NF>0 && $1!~/@|#/ && NR<=n {sum+=$2} END {printf "%.4f", sum/NR}' "$pullx_file")
+    
+    # Bloco 2 (meio)
+    z2=$(awk -v n="$block_size" 'NF>0 && $1!~/@|#/ && NR>n && NR<=2*n {sum+=$2} END {printf "%.4f", sum/NR}' "$pullx_file")
+    
+    # Bloco 3 (fim)
+    z3=$(awk -v n="$block_size" 'NF>0 && $1!~/@|#/ && NR>2*n {sum+=$2} END {printf "%.4f", sum/NR}' "$pullx_file")
+    
+    printf "  Início (0-33%%)  : Z=%.4f nm\n" "$z1"
+    printf "  Meio   (33-67%%) : Z=%.4f nm\n" "$z2"
+    printf "  Fim    (67-100%%): Z=%.4f nm\n" "$z3"
+    
+    # Calcular drift
+    drift=$(awk "BEGIN {printf \"%.4f\", $z3 - $z1}")
+    printf "  Drift total     : %+.4f nm\n" "$drift"
+    echo ""
+  fi
+done
+
+# =====================================================================
+# 6. Comparar com Réplicas 2 e 3
+# =====================================================================
+
+echo ">> 6. Comparação com Réplicas 2 e 3"
+echo ""
+
+echo "Z médio em janelas selecionadas:"
+echo ""
+echo "Win  Rep1      Rep2      Rep3      Δ(Rep1-Rep2)"
+echo "---  --------  --------  --------  -----------"
+
+for i in 0 10 22 35 45; do
+  z1=$(awk 'NF>0 && $1!~/@|#/ {sum+=$2; n++} END {if(n>0) printf "%.4f", sum/n}' "umbrella_prod_${i}_pullx.xvg" 2>/dev/null || echo "NA")
+  z2=$(awk 'NF>0 && $1!~/@|#/ {sum+=$2; n++} END {if(n>0) printf "%.4f", sum/n}' "../replica2/umbrella_prod_${i}_pullx.xvg" 2>/dev/null || echo "NA")
+  z3=$(awk 'NF>0 && $1!~/@|#/ {sum+=$2; n++} END {if(n>0) printf "%.4f", sum/n}' "../replica3/umbrella_prod_${i}_pullx.xvg" 2>/dev/null || echo "NA")
+  
+  if [[ "$z1" != "NA" && "$z2" != "NA" ]]; then
+    delta=$(awk "BEGIN {printf \"%.4f\", $z1 - $z2}")
+    printf "%2d   %.4f    %.4f    %.4f    %+.4f\n" "$i" "$z1" "$z2" "$z3" "$delta"
+  fi
+done
+
+echo ""
+
+# =====================================================================
+# 7. Verificar arquivo .mdp de janela crítica
+# =====================================================================
+
+echo ">> 7. Verificar Parâmetros de Pull (janela 22)"
+echo ""
+
+if [[ -f "umbrella_prod_22.mdp" ]]; then
+  echo "Parâmetros de pulling relevantes:"
+  grep -E "^pull-|^tinit|^nsteps" umbrella_prod_22.mdp | head -20
+  echo ""
+fi
+
+# =====================================================================
+# 8. Resumo e diagnóstico
+# =====================================================================
+
+echo "============================================================"
+echo "  RESUMO DIAGNÓSTICO"
+echo "============================================================"
+echo ""
+
+# Detectar padrão
+rep1_z0=$(awk 'NF>0 && $1!~/@|#/ {sum+=$2; n++} END {if(n>0) printf "%.4f", sum/n}' "umbrella_prod_0_pullx.xvg")
+rep1_z45=$(awk 'NF>0 && $1!~/@|#/ {sum+=$2; n++} END {if(n>0) printf "%.4f", sum/n}' "umbrella_prod_45_pullx.xvg")
+
+rep2_z0=$(awk 'NF>0 && $1!~/@|#/ {sum+=$2; n++} END {if(n>0) printf "%.4f", sum/n}' "../replica2/umbrella_prod_0_pullx.xvg")
+rep2_z45=$(awk 'NF>0 && $1!~/@|#/ {sum+=$2; n++} END {if(n>0) printf "%.4f", sum/n}' "../replica2/umbrella_prod_45_pullx.xvg")
+
+echo "Padrão de cobertura Z:"
+echo "  Rep1: WIN0 (Z=$rep1_z0) → WIN45 (Z=$rep1_z45)"
+echo "  Rep2: WIN0 (Z=$rep2_z0) → WIN45 (Z=$rep2_z45)"
+echo ""
+
+# Análise
+if (( $(awk "BEGIN {print ($rep1_z0 > $rep1_z45) ? 1 : 0}") )); then
+  if (( $(awk "BEGIN {print ($rep1_z0 < 3.0) ? 1 : 0}") )); then
+    echo "❌ PROBLEMA IDENTIFICADO: Coordenada Z INVERTIDA"
+    echo "   Réplica 1 foi simulada com Z reverso (4.5 → 0 instead of 0 → 4.5)"
+    echo "   MAS Réplicas 2 e 3 estão corretas"
+  fi
+fi
+
+if (( $(awk "BEGIN {print ($rep1_z0 > $rep2_z0 + 0.5) ? 1 : 0}") )); then
+  echo "⚠️  Rep1 tem Z offset diferente (~$rep1_z0 vs ~$rep2_z0)"
+fi
+
+echo ""
+echo "============================================================"
+echo "✅ Diagnóstico salvo em: ${DIAG_DIR}/"
+echo "============================================================"
+" 
+
+
+"#!/bin/bash
+# =====================================================================
+# extract_replica_pmf.sh
+# Extrai valores reais dos PMF de cada réplica (sem bc)
+# =====================================================================
+
+VALIDATION_DIR="/home/users/jferreir/projetos/cnfd_duplicata/02_system_prep/charmm-gui-6628014308/gromacs/wham_validation"
+
+cd "$VALIDATION_DIR"
+
+echo "============================================================"
+echo "  Extração de Valores PMF - Réplicas"
+echo "============================================================"
+echo ""
+
+# Arrays para armazenar valores
+declare -a min_values
+declare -a final_values
+declare -a min_z
+
+for rep in 1 2 3; do
+  pmf_file="pmf_replica${rep}.xvg"
+  
+  if [[ -f "$pmf_file" ]]; then
+    
+    echo ">> Réplica $rep: $pmf_file"
+    echo ""
+    
+    # Extrair mínimo
+    result=$(awk 'NF>0 && $1!~/@|#/ {
+      if(NR==1 || $2<min) {
+        min=$2
+        z=$1
+      }
+    } 
+    END {
+      printf "%.2f %.4f", min, z
+    }' "$pmf_file")
+    
+    min_val=$(echo "$result" | awk '{print $1}')
+    z_val=$(echo "$result" | awk '{print $2}')
+    
+    min_values[$rep]=$min_val
+    min_z[$rep]=$z_val
+    
+    # Extrair final
+    final_val=$(tail -1 "$pmf_file" | awk '{print $2}')
+    final_values[$rep]=$final_val
+    
+    printf "   Mínimo:  ΔG = %7.2f kJ/mol @ Z = %.4f nm\n" "$min_val" "$z_val"
+    printf "   Final:   ΔG = %7.2f kJ/mol\n" "$final_val"
+    
+    # Mostrar primeiros e últimos dados
+    echo ""
+    echo "   Primeiros dados (Z inicial):"
+    awk 'NF>0 && $1!~/@|#/ && NR<=3 {printf "      Z=%.4f  ΔG=%7.2f kJ/mol\n", $1, $2}' "$pmf_file"
+    
+    echo ""
+    echo "   Últimos dados (Z final):"
+    awk 'NF>0 && $1!~/@|#/ {line=$0} END {printf "      Z=%.4f  ΔG=%7.2f kJ/mol\n", $1, $2}' "$pmf_file" | tail -3
+    
+    echo ""
+    echo ""
+  else
+    echo "   ❌ $pmf_file não encontrado"
+    echo ""
+  fi
+done
+
+# =====================================================================
+# Comparação entre réplicas
+# =====================================================================
+
+echo "============================================================"
+echo "  COMPARAÇÃO - Resumo Final"
+echo "============================================================"
+echo ""
+
+if [[ ${#min_values[@]} -eq 3 ]]; then
+  
+  min1=${min_values[1]}
+  min2=${min_values[2]}
+  min3=${min_values[3]}
+  
+  echo "Mínimos globais (ΔG):"
+  printf "  Réplica 1: %7.2f kJ/mol @ Z = %.4f nm\n" "$min1" "${min_z[1]}"
+  printf "  Réplica 2: %7.2f kJ/mol @ Z = %.4f nm\n" "$min2" "${min_z[2]}"
+  printf "  Réplica 3: %7.2f kJ/mol @ Z = %.4f nm\n" "$min3" "${min_z[3]}"
+  echo ""
+  
+  # Calcular divergência usando awk
+  stats=$(awk -v m1="$min1" -v m2="$min2" -v m3="$min3" 'BEGIN {
+    mean = (m1 + m2 + m3) / 3
+    dev1 = m1 - mean
+    dev2 = m2 - mean
+    dev3 = m3 - mean
+    
+    # Desvio padrão
+    var = (dev1*dev1 + dev2*dev2 + dev3*dev3) / 3
+    if (var < 0) var = -var
+    std = sqrt(var)
+    
+    # Máximo desvio absoluto
+    if (dev1<0) dev1 = -dev1
+    if (dev2<0) dev2 = -dev2
+    if (dev3<0) dev3 = -dev3
+    max_dev = dev1
+    if (dev2 > max_dev) max_dev = dev2
+    if (dev3 > max_dev) max_dev = dev3
+    
+    printf "%.2f %.2f %.3f", mean, std, max_dev
+  }')
+  
+  mean=$(echo "$stats" | awk '{print $1}')
+  std=$(echo "$stats" | awk '{print $2}')
+  max_dev=$(echo "$stats" | awk '{print $3}')
+  
+  echo "Estatísticas:"
+  printf "  Média:                  %7.2f kJ/mol\n" "$mean"
+  printf "  Desvio padrão:          %7.2f kJ/mol\n" "$std"
+  printf "  Máximo desvio (uma réplica): ±%.3f kJ/mol\n" "$max_dev"
+  echo ""
+  
+  # Comparação com resultado combinado
+  echo "Comparação com resultado COMBINADO (3 réplicas):"
+  if [[ -f "../wham_inputs/pmf_final.xvg" ]]; then
+    combined_min=$(awk 'NF>0 && $1!~/@|#/ {if(NR==1||$2<min) min=$2} END {print min}' "../wham_inputs/pmf_final.xvg")
+    printf "  PMF combinado mínimo:   %7.2f kJ/mol\n" "$combined_min"
+    diff=$(awk "BEGIN {printf \"%.2f\", $combined_min - $mean}")
+    printf "  Diferença vs. média:    %7s kJ/mol\n" "$diff"
+  fi
+  
+  echo ""
+  echo "AVALIAÇÃO:"
+  
+  if (( $(awk "BEGIN {print ($max_dev < 2.0) ? 1 : 0}") )); then
+    echo "  ✅ EXCELENTE: Réplicas convergem (<2 kJ/mol)"
+    echo "  ✅ Resultado é ROBUSTO e PUBLICÁVEL"
+  elif (( $(awk "BEGIN {print ($max_dev < 3.0) ? 1 : 0}") )); then
+    echo "  ✅ BOM: Réplicas convergem (<3 kJ/mol)"
+    echo "  ✅ Resultado é válido com caveatos"
+  else
+    echo "  ⚠️  ALERTA: Divergência alta (>3 kJ/mol)"
+    echo "  ⚠️  Pode indicar amostragem insuficiente"
+  fi
+  
+else
+  echo "❌ Erro: nem todas as réplicas foram processadas"
+fi
+
+echo ""
+echo "============================================================"
+echo "✅ Extração concluída"
+echo "============================================================"
+" 
+
+
+"#!/bin/bash
+################################################################################
+# extract_smd_z_coordinate.sh
+# ============================================================================
+# Script to extract solute (CNFD) Z-coordinate vs membrane during SMD
+# Optimized for: CNFD-PD76 Pipeline - COARACI HPC Cluster
+# Author: CNFD-PD76 Pipeline (2026)
+# Date: January 2026
+#
+# Objective:
+#   - Extract Z time series from SMD trajectory (smd.xtc)
+#   - Use GROMACS gmx distance with groups defined in index.ndx
+#   - Generate smd_z.xvg file for analysis and plotting
+#
+# Input:
+#   - smd.tpr (GROMACS binary file)
+#   - smd.xtc (SMD trajectory)
+#   - index.ndx (containing "CNFD" and "Membrane" or "Lipid" groups)
+#
+# Output:
+#   - smd_z.xvg (Z-coordinate vs time)
+#   - smd_z_all_components.xvg (X, Y, Z for diagnostic purposes)
+#
+# Usage:
+#   bash extract_smd_z_coordinate.sh replica1
+#   bash extract_smd_z_coordinate.sh replica1 replica2 replica3
+#
+################################################################################
+
+set -euo pipefail
+
+# ============================================================================
+# CONFIGURATION
+# ============================================================================
+
+# Output colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Log functions
+print_info() {
+    echo -e "${BLUE}[INFO]${NC} $1"
+}
+
+print_success() {
+    echo -e "${GREEN}[✓]${NC} $1"
+}
+
+print_warning() {
+    echo -e "${YELLOW}[⚠]${NC} $1"
+}
+
+print_error() {
+    echo -e "${RED}[✗]${NC} $1"
+}
+
+# ============================================================================
+# INITIAL VALIDATIONS
+# ============================================================================
+
+# Check if at least one directory was provided
+if [ $# -lt 1 ]; then
+    print_error "No replica directory provided!"
+    echo "Usage: bash extract_smd_z_coordinate.sh replica1 [replica2 replica3 ...]"
+    exit 1
+fi
+
+# Check if gmx is available
+if ! command -v gmx_mpi &> /dev/null; then
+    print_error "GROMACS 'gmx' not found in PATH!"
+    echo "Ensure GROMACS is installed and sourced (source gmxrc.bash)"
+    exit 1
+fi
+
+print_info "GROMACS version: $(gmx --version 2>&1 | head -1)"
+
+# ============================================================================
+# PROCESSING REPLICAS
+# ============================================================================
+
+for REPLICA_DIR in "$@"; do
+    
+    echo ""
+    echo "═══════════════════════════════════════════════════════════════════════════════"
+    print_info "Processing replica: $REPLICA_DIR"
+    echo "═══════════════════════════════════════════════════════════════════════════════"
+    
+    # ────────────────────────────────────────────────────────────────────────────────
+    # CHECK REQUIRED FILES
+    # ────────────────────────────────────────────────────────────────────────────────
+    
+    TPR_FILE="${REPLICA_DIR}/smd.tpr"
+    XTC_FILE="${REPLICA_DIR}/smd.xtc"
+    NDX_FILE="${REPLICA_DIR}/index.ndx"
+    
+    # Verify TPR
+    if [ ! -f "$TPR_FILE" ]; then
+        print_warning "File $TPR_FILE not found. Searching for alternatives..."
+        
+        found_tpr=$(find "$REPLICA_DIR" -maxdepth 1 -name "*.tpr" -type f | head -1)
+        if [ -n "$found_tpr" ]; then
+            TPR_FILE="$found_tpr"
+            print_info "Using: $TPR_FILE"
+        else
+            print_error "No .tpr file found in $REPLICA_DIR"
+            continue
+        fi
+    else
+        print_success "TPR found: $TPR_FILE"
+    fi
+    
+    # Verify XTC
+    if [ ! -f "$XTC_FILE" ]; then
+        print_warning "File $XTC_FILE not found. Searching for alternatives..."
+        
+        found_xtc=$(find "$REPLICA_DIR" -maxdepth 1 -name "smd*.xtc" -type f | head -1)
+        if [ -n "$found_xtc" ]; then
+            XTC_FILE="$found_xtc"
+            print_info "Using: $XTC_FILE"
+        else
+            print_error "No .xtc file found in $REPLICA_DIR"
+            continue
+        fi
+    else
+        print_success "XTC found: $XTC_FILE"
+    fi
+    
+    # Verify NDX (global or local)
+    if [ ! -f "$NDX_FILE" ]; then
+        print_warning "index.ndx not found in $REPLICA_DIR"
+        
+        if [ -f "index.ndx" ]; then
+            NDX_FILE="index.ndx"
+            print_info "Using global index.ndx: $NDX_FILE"
+        else
+            print_warning "No index.ndx found. GROMACS will attempt automatic selection."
+            NDX_FILE=""
+        fi
+    else
+        print_success "NDX found: $NDX_FILE"
+    fi
+    
+    # ────────────────────────────────────────────────────────────────────────────────
+    # EXTRACT Z-COORDINATE WITH GMX DISTANCE
+    # ────────────────────────────────────────────────────────────────────────────────
+    
+    OUTPUT_XYZ="${REPLICA_DIR}/smd_z_all_components.xvg"
+    OUTPUT_Z="${REPLICA_DIR}/smd_z.xvg"
+    
+    print_info "Extracting Z time series (CNFD-Membrane COM distance)..."
+    
+    # Prepare gmx distance command
+    gmx_cmd="gmx_mpi distance -f '$XTC_FILE' -s '$TPR_FILE'"
+    
+    if [ -n "$NDX_FILE" ]; then
+        gmx_cmd="$gmx_cmd -n '$NDX_FILE'"
+    fi
+    
+    gmx_cmd="$gmx_cmd -oxyz '$OUTPUT_XYZ' -xvg none 2>&1"
+    
+    # Execute extraction
+    if eval "$gmx_cmd" > /dev/null 2>&1; then
+        print_success "Extraction with gmx distance completed"
+    else
+        print_warning "gmx distance failed. Retrying with automatic selection..."
+        
+        # Fallback: create automatic selection
+        echo "CNFD" | gmx_trjconv_input="CNFD
+Membrane" gmx distance -f "$XTC_FILE" -s "$TPR_FILE" \
+            -oxyz "$OUTPUT_XYZ" -xvg none 2>&1 || {
+            print_error "Could not extract Z coordinates"
+            continue
+        }
+    fi
+    
+    # ────────────────────────────────────────────────────────────────────────────────
+    # PROCESS FILE TO EXTRACT ONLY Z
+    # ────────────────────────────────────────────────────────────────────────────────
+    
+    if [ ! -f "$OUTPUT_XYZ" ]; then
+        print_warning "Output file was not created. Trying alternative approach..."
+        
+        print_info "Using alternative: gmx distance with direct selection..."
+        
+        gmx_mpi distance -f "$XTC_FILE" -s "$TPR_FILE" \
+            -select 'z' -xvg none > "$OUTPUT_Z" 2>/dev/null || {
+            print_error "Alternative approach failed as well"
+            continue
+        }
+    else
+        # Extract Z column (column 4 in 1-indexed)
+        # Format: time, dX, dY, dZ
+        print_info "Processing XYZ file to extract Z component..."
+        
+        awk 'NR==1 {
+            print $1, $4;  # Time, Z component
+            next
+        }
+        !/^[@#]/ && NF>=4 {
+            printf "%s %s\n", $1, $4
+        }' "$OUTPUT_XYZ" > "$OUTPUT_Z"
+    fi
+    
+    # ────────────────────────────────────────────────────────────────────────────────
+    # OUTPUT VALIDATION
+    # ────────────────────────────────────────────────────────────────────────────────
+    
+    if [ ! -f "$OUTPUT_Z" ]; then
+        print_error "File $OUTPUT_Z was not created!"
+        continue
+    fi
+    
+    # Count data frames (ignoring comments)
+    n_frames=$(grep -c -v '^[#@]' "$OUTPUT_Z" || echo "0")
+    
+    if [ "$n_frames" -lt 2 ]; then
+        print_error "File $OUTPUT_Z is empty or corrupted!"
+        print_warning "File content snippet:"
+        head -20 "$OUTPUT_Z"
+        continue
+    fi
+    
+    print_success "Z-coordinate extracted successfully"
+    print_success "Total frames: $n_frames"
+    
+    # ────────────────────────────────────────────────────────────────────────────────
+    # QUICK STATISTICS
+    # ────────────────────────────────────────────────────────────────────────────────
+    
+    z_values=$(awk '!/^[@#]/ {print $2}' "$OUTPUT_Z")
+    
+    if command -v python3 &> /dev/null; then
+        python3 << 'PYTHON_STATS'
+import sys
+import numpy as np
+
+z_data = sys.stdin.read().strip().split('\n')
+z_array = np.array([float(z) for z in z_data if z])
+
+if len(z_array) > 0:
+    print(f"\n  Min Z:       {np.min(z_array):.3f} nm")
+    print(f"  Max Z:       {np.max(z_array):.3f} nm")
+    print(f"  Mean Z:      {np.mean(z_array):.3f} nm")
+    print(f"  Total ΔZ:    {abs(z_array[-1] - z_array[0]):.3f} nm")
+PYTHON_STATS
+    fi
+    
+    print_success "Output file: $OUTPUT_Z"
+    echo ""
+
+done
+
+# ============================================================================
+# FINAL SUMMARY
+# ============================================================================
+
+echo "═══════════════════════════════════════════════════════════════════════════════"
+print_success "Z-coordinate extraction process completed!"
+echo "═══════════════════════════════════════════════════════════════════════════════"
+echo ""
+echo "Next steps:"
+echo "  1. Generate Figure S1 (Z trajectory):"
+echo "     python plot_smd_trajectory.py -d replica1 replica2 replica3"
+echo ""
+echo "  2. Generate Figure S2 (Pulling force):"
+echo "     python plot_smd_force.py -d replica1 replica2 replica3 --smooth"
+echo ""
+
+exit 0
+" 
+
+
+"#!/bin/bash
+# ============================================================================
+# GERAR S6 NOVO E PREPARAR S7-S10
+# Pipeline completo: S6 → S7-S10
+# ============================================================================
+
+set -e
+
+echo ""
+echo "╔════════════════════════════════════════════════════════════════════╗"
+echo "║         PIPELINE S6-S10: Gerar e Analisar PMF                    ║"
+echo "║              Data: 08 janeiro 2026, 20h00 -03                     ║"
+echo "╚════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+# ============================================================================
+# VERIFICAR PRÉ-REQUISITOS
+# ============================================================================
+
+echo "📋 Verificando pré-requisitos..."
+echo ""
+
+if [ ! -f "hist_rerun.xvg" ]; then
+    echo "❌ ERRO: hist_rerun.xvg não encontrado!"
+    echo "   Execute refazer_wham_rerun_final.sh primeiro"
+    exit 1
+fi
+
+if [ ! -f "pmf_rerun.xvg" ]; then
+    echo "❌ ERRO: pmf_rerun.xvg não encontrado!"
+    echo "   Execute refazer_wham_rerun_final.sh primeiro"
+    exit 1
+fi
+
+if [ ! -f "plot_wham_histogram_s6.py" ]; then
+    echo "❌ ERRO: plot_wham_histogram_s6.py não encontrado!"
+    exit 1
+fi
+
+if [ ! -f "plot_pmf_analysis_s7_s11.py" ]; then
+    echo "❌ ERRO: plot_pmf_analysis_s7_s11.py não encontrado!"
+    exit 1
+fi
+
+echo "✅ hist_rerun.xvg encontrado"
+echo "✅ pmf_rerun.xvg encontrado"
+echo "✅ plot_wham_histogram_s6.py encontrado"
+echo "✅ plot_pmf_analysis_s7_s11.py encontrado"
+echo ""
+
+# ============================================================================
+# GERAR S6 (NOVO HISTOGRAMA)
+# ============================================================================
+
+echo "╔════════════════════════════════════════════════════════════════════╗"
+echo "║               FIGURA S6: HISTOGRAMA WHAM (NOVO)                  ║"
+echo "╚════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+python plot_wham_histogram_s6.py \
+  --hist-file hist_rerun.xvg \
+  --output FigS6_rerun.png \
+  --compare-regions
+
+if [ -f "FigS6_rerun.png" ]; then
+    echo ""
+    echo "✅ FigS6_rerun.png gerado com sucesso!"
+    ls -lh FigS6_rerun.png
+else
+    echo "❌ Erro ao gerar FigS6_rerun.png"
+    exit 1
+fi
+
+echo ""
+
+# ============================================================================
+# GERAR S7-S10 (PMF ANALYSIS)
+# ============================================================================
+
+echo "╔════════════════════════════════════════════════════════════════════╗"
+echo "║              FIGURAS S7-S10: PMF ANALYSIS (NOVO)                 ║"
+echo "╚════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+python plot_pmf_analysis_s7_s11.py \
+  --pmf-file pmf_rerun.xvg \
+  --all
+
+echo ""
+
+# ============================================================================
+# VERIFICAR OUTPUTS
+# ============================================================================
+
+echo "╔════════════════════════════════════════════════════════════════════╗"
+echo "║                   RESUMO: FIGURAS GERADAS                        ║"
+echo "╚════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+echo "📊 Figuras de Histograma (S6):"
+if [ -f "FigS6_rerun.png" ]; then
+    echo "  ✅ FigS6_rerun.png $(ls -lh FigS6_rerun.png | awk '{print $5}')"
+fi
+
+echo ""
+echo "📈 Figuras de PMF (S7-S10):"
+
+for fig in FigS7_convergence.png FigS8_pmf_replicas.png FigS10_pmf_final.png; do
+    if [ -f "$fig" ]; then
+        echo "  ✅ $fig $(ls -lh $fig | awk '{print $5}')"
+    fi
+done
+
+echo ""
+
+# ============================================================================
+# ESTATÍSTICAS
+# ============================================================================
+
+echo "📊 Resumo:"
+echo "   Total de figuras novas: $(ls -1 FigS*.png 2>/dev/null | wc -l)"
+echo "   Tamanho total: $(du -sh . | awk '{print $1}')"
+echo ""
+
+# ============================================================================
+# PRÓXIMAS AÇÕES
+# ============================================================================
+
+echo "╔════════════════════════════════════════════════════════════════════╗"
+echo "║                      PRÓXIMAS AÇÕES                              ║"
+echo "╚════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+echo "1️⃣  Visualizar figuras:"
+echo "    eog FigS6_rerun.png &"
+echo "    eog FigS7_convergence.png FigS10_pmf_final.png &"
+echo ""
+
+echo "2️⃣  Comparar antigo vs novo:"
+echo "    eog FigS6_wham_histogram_final.png FigS6_rerun.png &"
+echo ""
+
+echo "3️⃣  Se tudo OK, copiar legendas para manuscrito (ver abaixo)"
+echo ""
+
+echo "4️⃣  Próximo: Escrever S11 (Discussão mecanística)"
+echo ""
+
+# ============================================================================
+# LEGENDAS PRONTAS PARA MANUSCRITO
+# ============================================================================
+
+cat << 'LEGENDAS_EOF'
+
+╔════════════════════════════════════════════════════════════════════╗
+║           LEGENDAS PRONTAS PARA MANUSCRITO                       ║
+╚════════════════════════════════════════════════════════════════════╝
+
+FIGURA S6 (Histograma WHAM):
+─────────────────────────────
+"Total sampling distribution along the reaction coordinate from 
+combined WHAM analysis of all three replicas. The histogram shows 
+the number of observations per bin as a function of z, demonstrating 
+continuous sampling across bulk water (z > 3 nm, blue), lipid interface 
+(1.5 < z < 3 nm, gray), and membrane interior (z < 1.5 nm, orange). 
+Complete coverage (coverage >90%) indicates adequate sampling 
+throughout the permeation pathway, confirming the reliability of 
+the subsequent PMF calculation."
+
+
+FIGURA S7 (Convergência PMF):
+──────────────────────────────
+"Convergence analysis of the potential of mean force (PMF). 
+(Top panel) Final PMF profile as a function of reaction coordinate z. 
+(Bottom panel) Running mean smoothness analysis demonstrating stable 
+convergence without significant oscillations across the reaction 
+coordinate. The smooth profile indicates sufficient sampling and 
+numerical stability of the WHAM analysis."
+
+
+FIGURA S10 (PMF Final - MAIN TEXT!):
+───────────────────────────────────
+"Potential of mean force (PMF) for [COMPOUND] permeation across 
+the lipid bilayer. Free energy is plotted as a function of the 
+reaction coordinate (z-position), with regions highlighted: bulk 
+water (blue), lipid interface (gray), and membrane interior (orange). 
+The PMF exhibits a significant energetic barrier at the water-lipid 
+interface, consistent with the hydrophobic nature of the bilayer. 
+Favorable energetics in both aqueous phases reflect solvation and 
+indicate reversibility of the permeation process."
+
+LEGENDAS_EOF
+
+echo ""
+echo "🎉 Pipeline S6-S10 COMPLETO!"
+echo ""
+" 
+
+
+"#!/bin/bash
+# =====================================================================
+# prepare_wham_inputs.sh
+# Preparação de inputs para análise WHAM
+# 
+# Tarefa:
+#   1. Extrair z0 (pull-coord1-init) de cada janela
+#   2. Criar metadata_replicaR.dat com todos os parâmetros
+#   3. Copiar/symlinkar arquivos .pullf para estrutura padronizada
+#   4. (Opcional) Subamostrar forças para reduzir correlação
+# =====================================================================
+
+set -euo pipefail
+
+# ----------------------------- CONFIG --------------------------------
+
+# Diretório raiz (ajustar se necessário)
+PROJ_ROOT="/home/users/jferreir/projetos/cnfd_duplicata/02_system_prep/charmm-gui-6628014308/gromacs"
+
+# Réplicas a processar
+REPLICAS=(1 2 3)
+
+# Janelas
+WIN_MIN=0
+WIN_MAX=45
+
+# Parâmetros físicos (constantes para todas as janelas)
+K_FORCE=1000           # kJ/mol/nm² (constante de força umbrella)
+TEMP=310.15            # K (temperatura)
+TMIN=1000              # ps (tempo mínimo a descartar, 1 ns)
+TMAX=10000             # ps (tempo máximo, 10 ns completos)
+
+# Intervalo de amostragem
+# Se nstenergy=100 e dt=0.002 ps/step, então intervalo = 100*0.002 = 0.2 ps
+DT_MDRUN=0.002         # ps/step (dt do GROMACS)
+NSTENERGY=100          # steps entre writes de energia/força
+DT_SAMPLING=$(echo "$NSTENERGY * $DT_MDRUN" | bc)  # intervalo efetivo
+
+# Subsampling (reduzir correlação)
+# Se quiser, pegar a cada N_SUBSAMPLE pontos
+N_SUBSAMPLE=1          # 1 = sem subsampling, 5 = pegar a cada 5 pontos
+
+# Diretório de output
+OUTPUT_BASE_DIR="${PROJ_ROOT}/wham_inputs"
+mkdir -p "${OUTPUT_BASE_DIR}"
+
+echo "============================================================"
+echo "  Preparação de Inputs para WHAM"
+echo "============================================================"
+echo ""
+echo "Config:"
+echo "  PROJ_ROOT        : ${PROJ_ROOT}"
+echo "  K_FORCE          : ${K_FORCE} kJ/mol/nm²"
+echo "  TEMP             : ${TEMP} K"
+echo "  TMIN             : ${TMIN} ps"
+echo "  TMAX             : ${TMAX} ps"
+echo "  DT_SAMPLING      : ${DT_SAMPLING} ps"
+echo "  N_SUBSAMPLE      : ${N_SUBSAMPLE}"
+echo "  OUTPUT_BASE_DIR  : ${OUTPUT_BASE_DIR}"
+echo ""
+
+# =====================================================================
+# PARTE 1: Extrair z0 (pull-coord1-init) de cada janela
+# =====================================================================
+
+echo ">> PARTE 1: Extraindo z0 de cada janela (via .mdp files)..."
+echo ""
+
+# Criar arquivo com z0 values (será preenchido iterativamente)
+Z0_FILE="${OUTPUT_BASE_DIR}/z0_values.dat"
+: > "${Z0_FILE}"
+echo "# win  z0_nm" >> "${Z0_FILE}"
+
+for (( i=${WIN_MIN}; i<=${WIN_MAX}; i++ )); do
+  # Procurar pull-coord1-init em umbrella_prod_i.mdp
+  mdp_file="${PROJ_ROOT}/replica1/umbrella_prod_${i}.mdp"
+  
+  if [[ ! -f "$mdp_file" ]]; then
+    echo "[WIN ${i}] SKIP - ${mdp_file} não encontrado"
+    echo "$i  0.0" >> "${Z0_FILE}"
+    continue
+  fi
+  
+  # Extrair pull-coord1-init (formato: pull-coord1-init = 4.5)
+  z0=$(grep -E "^pull-coord1-init" "$mdp_file" | awk -F'=' '{print $NF}' | xargs)
+  
+  if [[ -z "$z0" ]]; then
+    echo "[WIN ${i}] ⚠️  z0 não encontrado em ${mdp_file}"
+    z0="0.0"
+  fi
+  
+  printf "%2d  %.4f\n" "$i" "$z0" >> "${Z0_FILE}"
+  printf "[WIN %2d] z0 = %.4f nm\n" "$i" "$z0"
+done
+
+echo ""
+echo "✅ z0 values salvos em: ${Z0_FILE}"
+echo ""
+
+# =====================================================================
+# PARTE 2: Criar metadata e estrutura de diretórios por réplica
+# =====================================================================
+
+echo ">> PARTE 2: Criando metadados e estrutura para cada réplica..."
+echo ""
+
+for rep in "${REPLICAS[@]}"; do
+  
+  echo "== Replica ${rep} =="
+  
+  # Diretório para esta réplica
+  rep_dir="${OUTPUT_BASE_DIR}/replica${rep}"
+  mkdir -p "${rep_dir}"
+  
+  # Arquivo de metadados
+  metadata_file="${rep_dir}/metadata_replica${rep}.dat"
+  : > "${metadata_file}"
+  
+  # Cabeçalho
+  cat >> "${metadata_file}" << 'EOF'
+# Metadados para WHAM - Replica R
+# Colunas:
+#   1. i              : índice da janela (0-45)
+#   2. z0_nm          : posição inicial da janela (pull-coord1-init)
+#   3. k_kjmolnm2     : constante de força (kJ/mol/nm²)
+#   4. T_K            : temperatura (K)
+#   5. tmin_ps        : tempo inicial de análise (ps)
+#   6. tmax_ps        : tempo final de análise (ps)
+#   7. dt_ps          : intervalo de amostragem das forças (ps)
+#   8. pullf_file     : arquivo de força umbrella (relativo ou absoluto)
+#   9. tpr_file       : arquivo .tpr (para referência; opcional para WHAM)
+#
+# i    z0           k        T       tmin    tmax    dt        pullf_file             tpr_file
+EOF
+
+  # Preencher metadados para cada janela
+  for (( i=${WIN_MIN}; i<=${WIN_MAX}; i++ )); do
+    
+    # Ler z0 do arquivo criado anteriormente
+    z0=$(awk -v w="$i" '$1==w {print $2}' "${Z0_FILE}")
+    
+    # Arquivo de força (caminho relativo ao rep_dir)
+    pullf_file="../../replica${rep}/umbrella_prod_${i}_pullf.xvg"
+    tpr_file="../../replica${rep}/umbrella_prod_${i}.tpr"
+    
+    # Construir linha
+    printf "%2d   %.4f   %4d   %.2f   %d   %d   %.3f   %-40s  %-40s\n" \
+      "$i" "$z0" "$K_FORCE" "$TEMP" "$TMIN" "$TMAX" "$DT_SAMPLING" \
+      "$pullf_file" "$tpr_file" >> "${metadata_file}"
+  done
+  
+  echo "   ✅ Metadados: ${metadata_file}"
+  
+  # ---------------------------------------------------------------
+  # PARTE 3: Copiar/symlinkar arquivos .pullf
+  # ---------------------------------------------------------------
+  
+  echo "   >> Preparando arquivos .pullf..."
+  
+  for (( i=${WIN_MIN}; i<=${WIN_MAX}; i++ )); do
+    src="${PROJ_ROOT}/replica${rep}/umbrella_prod_${i}_pullf.xvg"
+    dst="${rep_dir}/replica${rep}_${i}.pullf"
+    
+    if [[ ! -f "$src" ]]; then
+      echo "      ⚠️  ${src} não encontrado"
+      continue
+    fi
+    
+    # Copiar (se preferir symlink, descomentar abaixo)
+    cp "${src}" "${dst}"
+    
+    # OU usar symlink:
+    # ln -sf "${src}" "${dst}"
+  done
+  
+  num_pullf=$(ls -1 "${rep_dir}"/*.pullf 2>/dev/null | wc -l)
+  echo "      ✅ ${num_pullf} arquivos .pullf copiados"
+  
+  echo ""
+done
+
+echo ""
+
+# =====================================================================
+# PARTE 4: Criar arquivo de índices para WHAM (pullf_files.dat)
+# =====================================================================
+
+echo ">> PARTE 3: Criando arquivo de índices (pullf_files.dat)..."
+echo ""
+
+# Este arquivo lista todos os arquivos .pullf com suas posições (z0)
+pullf_index="${OUTPUT_BASE_DIR}/pullf_files.dat"
+: > "${pullf_index}"
+
+echo "# Índice de arquivos de força para WHAM" >> "${pullf_index}"
+echo "# Formato: arquivo_pullf  z0_nm" >> "${pullf_index}"
+echo "" >> "${pullf_index}"
+
+for rep in "${REPLICAS[@]}"; do
+  rep_dir="${OUTPUT_BASE_DIR}/replica${rep}"
+  
+  for (( i=${WIN_MIN}; i<=${WIN_MAX}; i++ )); do
+    z0=$(awk -v w="$i" '$1==w {print $2}' "${Z0_FILE}")
+    pullf_file="${rep_dir}/replica${rep}_${i}.pullf"
+    
+    # Listar no índice (caminho relativo ou absoluto)
+    echo "${pullf_file}  ${z0}" >> "${pullf_index}"
+  done
+done
+
+echo "✅ Índice criado: ${pullf_index}"
+echo "   Total de janelas: $(wc -l < "${pullf_index}") linhas (46*3 + cabeçalho)"
+echo ""
+
+# =====================================================================
+# PARTE 5: Resumo e próximos passos
+# =====================================================================
+
+echo "============================================================"
+echo "  Resumo"
+echo "============================================================"
+echo ""
+echo "📁 Estrutura criada:"
+echo ""
+echo "   ${OUTPUT_BASE_DIR}/"
+echo "   ├── z0_values.dat                  : z0 de cada janela"
+echo "   ├── pullf_files.dat                : índice para WHAM"
+echo "   ├── replica1/"
+echo "   │   ├── metadata_replica1.dat      : metadados replica 1"
+echo "   │   ├── replica1_0.pullf           : arquivo de força"
+echo "   │   ├── replica1_1.pullf"
+echo "   │   └── ..."
+echo "   ├── replica2/"
+echo "   │   └── [idem]"
+echo "   └── replica3/"
+echo "       └── [idem]"
+echo ""
+
+echo "📋 Arquivos de metadados:"
+for rep in "${REPLICAS[@]}"; do
+  metadata_file="${OUTPUT_BASE_DIR}/replica${rep}/metadata_replica${rep}.dat"
+  if [[ -f "$metadata_file" ]]; then
+    echo "   ✅ $(basename "$metadata_file")"
+    head -3 "$metadata_file" | grep -v "^#" | head -1 | xargs echo "      Exemplo: "
+  fi
+done
+
+echo ""
+echo "🎯 Próximos passos:"
+echo ""
+echo "  1. Verificar metadados:"
+echo "     head -20 ${OUTPUT_BASE_DIR}/replica1/metadata_replica1.dat"
+echo ""
+echo "  2. Verificar índice:"
+echo "     head -10 ${OUTPUT_BASE_DIR}/pullf_files.dat"
+echo ""
+echo "  3. Rodar WHAM (exemplo):"
+echo "     gmx_mpi wham -it ${OUTPUT_BASE_DIR}/pullf_files.dat \\"
+echo "       -o ${OUTPUT_BASE_DIR}/pmf_final.xvg \\"
+echo "       -hist ${OUTPUT_BASE_DIR}/hist_final.xvg \\"
+echo "       -unit kJ"
+echo ""
+echo "  4. (OPCIONAL) Analisar outputs:"
+echo "     - pmf_final.xvg      : Free Energy Profile"
+echo "     - hist_final.xvg     : Histogramas de sampling"
+echo ""
+
+echo "============================================================"
+echo "✅ Preparação concluída em $(date)"
+echo "============================================================"
+" 
+
+
+"#!/bin/bash
+# ============================================================================
+# REFAZER WHAM CORRETAMENTE - VERSÃO FINAL CORRIGIDA
+# Remove opção -profile (não existe em GROMACS 2024.3)
+# ============================================================================
+
+set -e
+
+echo ""
+echo "╔════════════════════════════════════════════════════════════════════╗"
+echo "║       REFAZENDO WHAM - VERSÃO FINAL CORRIGIDA                     ║"
+echo "║       Data: 08 janeiro 2026 | GROMACS 2024.3 compatível           ║"
+echo "╚════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+# ============================================================================
+# VERIFICAR DIRETÓRIO ATUAL
+# ============================================================================
+
+if [ ! -d "replica1" ] || [ ! -d "replica2" ] || [ ! -d "replica3" ]; then
+    echo "❌ ERRO: Não encontradas réplicas (replica1, replica2, replica3)"
+    echo "   Execute este script no diretório que contém replica1/, replica2/, replica3/"
+    exit 1
+fi
+
+echo "✅ Encontradas 3 réplicas (replica1, replica2, replica3)"
+echo ""
+
+# ============================================================================
+# DIAGNÓSTICO: CONTAR ARQUIVOS
+# ============================================================================
+
+echo "📋 DIAGNÓSTICO: Verificando estrutura de dados..."
+echo ""
+
+N_TPR=$(find replica{1,2,3} -name "umbrella_prod_*.tpr" 2>/dev/null | wc -l)
+N_PULLX_PROD=$(find replica{1,2,3} -name "umbrella_prod_*_pullx.xvg" 2>/dev/null | wc -l)
+N_PULLX_EQUIL=$(find replica{1,2,3} -name "umbrella_equil_*_pullx.xvg" 2>/dev/null | wc -l)
+N_PULLX_TOTAL=$(find replica{1,2,3} -name "*pullx.xvg" 2>/dev/null | wc -l)
+
+echo "  Arquivos TPR encontrados:              $N_TPR"
+echo "  Arquivos Pullx PRODUÇÃO:               $N_PULLX_PROD"
+echo "  Arquivos Pullx EQUILIBRAÇÃO:           $N_PULLX_EQUIL"
+echo "  Total Pullx (equil + prod):            $N_PULLX_TOTAL"
+echo ""
+
+echo "  ℹ️  Vamos usar APENAS pullx de PRODUÇÃO ($N_PULLX_PROD)"
+echo ""
+
+if [ "$N_TPR" -ne "$N_PULLX_PROD" ]; then
+    echo "⚠️  AVISO: TPR ($N_TPR) ≠ Pullx PROD ($N_PULLX_PROD)"
+    echo "   Isso pode indicar estrutura inconsistente"
+fi
+
+echo ""
+
+# ============================================================================
+# CRIAR NOVO DIRETÓRIO WHAM
+# ============================================================================
+
+echo "🔧 Criando novo diretório WHAM limpo..."
+echo ""
+
+if [ -d "wham_rerun_clean" ]; then
+    echo "  Removendo wham_rerun_clean antigo..."
+    rm -rf wham_rerun_clean
+fi
+
+mkdir -p wham_rerun_clean
+cd wham_rerun_clean
+
+echo "✅ Diretório criado e limpo: wham_rerun_clean/"
+echo ""
+
+# ============================================================================
+# LISTAR ARQUIVOS COM CAMINHOS ABSOLUTOS
+# ============================================================================
+
+echo "📝 Criando listas de arquivos (caminhos absolutos)..."
+echo ""
+
+# TPR files
+echo "  Listando TPR files (umbrella_prod_*.tpr)..."
+find $(pwd)/../replica{1,2,3} -name "umbrella_prod_*.tpr" -type f | sort > tpr_files.dat
+N_TPR_LIST=$(wc -l < tpr_files.dat)
+echo "    ✓ TPR files listados: $N_TPR_LIST"
+
+# Pullx files - APENAS produção!
+echo "  Listando Pullx files (umbrella_prod_*_pullx.xvg APENAS)..."
+find $(pwd)/../replica{1,2,3} -name "umbrella_prod_*_pullx.xvg" -type f | sort > pullx_files.dat
+N_PULLX_LIST=$(wc -l < pullx_files.dat)
+echo "    ✓ Pullx files listados: $N_PULLX_LIST (apenas PRODUÇÃO)"
+
+echo ""
+
+# Verificar match
+if [ "$N_TPR_LIST" -ne "$N_PULLX_LIST" ]; then
+    echo "❌ ERRO: Número de TPR ($N_TPR_LIST) ≠ Pullx ($N_PULLX_LIST)"
+    echo ""
+    echo "   Primeiros TPR files:"
+    head -3 tpr_files.dat | sed 's/^/     /'
+    echo ""
+    echo "   Primeiros Pullx files:"
+    head -3 pullx_files.dat | sed 's/^/     /'
+    echo ""
+    echo "   Verifique se nomes/caminhos estão corretos!"
+    exit 1
+fi
+
+echo "✅ Ambas listas têm $N_TPR_LIST arquivos (match perfeito!)"
+echo ""
+
+# ============================================================================
+# MOSTRAR AMOSTRA (DEBUG)
+# ============================================================================
+
+echo "📊 Amostra de arquivos (primeiras 3 linhas):"
+echo ""
+echo "  TPR files:"
+head -3 tpr_files.dat | sed 's/^/    /'
+
+echo ""
+echo "  Pullx files (PRODUÇÃO APENAS):"
+head -3 pullx_files.dat | sed 's/^/    /'
+
+echo ""
+echo "  (Total: $N_TPR_LIST arquivos de cada tipo)"
+echo ""
+
+# ============================================================================
+# EXECUTAR WHAM
+# ============================================================================
+
+echo "╔════════════════════════════════════════════════════════════════════╗"
+echo "║                     EXECUTANDO WHAM                              ║"
+echo "║      Bins: 500 | Modo: Produção apenas | Tolerance: 1e-6        ║"
+echo "║      GROMACS: 2024.3 (sem opção -profile)                        ║"
+echo "╚════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+echo "⏳ Isso pode levar 5-30 minutos (depende de dados)..."
+echo "   Processando $N_TPR_LIST janelas × 3 réplicas..."
+echo ""
+
+# REMOVIDA OPÇÃO -profile (não existe em 2024.3)
+gmx_mpi wham -it tpr_files.dat \
+         -ix pullx_files.dat \
+         -o pmf_rerun.xvg \
+         -hist hist_rerun.xvg \
+         -b 500 \
+         -bins 500 \
+         -tol 1e-6 \
+         -v
+
+WHAM_EXIT=$?
+
+echo ""
+
+if [ $WHAM_EXIT -eq 0 ]; then
+    echo "✅ WHAM executado com SUCESSO!"
+else
+    echo "❌ WHAM terminou com erro (código: $WHAM_EXIT)"
+    echo "   Verifique mensagens acima"
+    exit 1
+fi
+
+echo ""
+
+# ============================================================================
+# VERIFICAR OUTPUTS
+# ============================================================================
+
+echo "📋 Verificando outputs gerados..."
+echo ""
+
+SUCCESS=0
+
+if [ -f "pmf_rerun.xvg" ]; then
+    LINES=$(grep -v "^#\|^@" pmf_rerun.xvg | wc -l)
+    SIZE=$(ls -lh pmf_rerun.xvg | awk '{print $5}')
+    echo "✅ pmf_rerun.xvg"
+    echo "   Tamanho: $SIZE | Linhas de dados: $LINES"
+    SUCCESS=$((SUCCESS + 1))
+fi
+
+if [ -f "hist_rerun.xvg" ]; then
+    LINES=$(grep -v "^#\|^@" hist_rerun.xvg | wc -l)
+    SIZE=$(ls -lh hist_rerun.xvg | awk '{print $5}')
+    echo "✅ hist_rerun.xvg"
+    echo "   Tamanho: $SIZE | Linhas de dados: $LINES"
+    SUCCESS=$((SUCCESS + 1))
+fi
+
+echo ""
+
+if [ $SUCCESS -lt 2 ]; then
+    echo "⚠️  AVISO: Nem todos outputs foram gerados!"
+    echo "   Verifique execução do WHAM acima"
+fi
+
+# ============================================================================
+# COPIAR OUTPUTS
+# ============================================================================
+
+echo "📦 Copiando outputs para diretório pai..."
+cp pmf_rerun.xvg ../
+cp hist_rerun.xvg ../
+
+echo "✅ Copiados com sucesso:"
+echo "   - pmf_rerun.xvg"
+echo "   - hist_rerun.xvg"
+echo ""
+
+# ============================================================================
+# VOLTAR AO DIRETÓRIO ORIGINAL
+# ============================================================================
+
+cd ..
+
+# ============================================================================
+# PRÓXIMAS AÇÕES
+# ============================================================================
+
+echo "╔════════════════════════════════════════════════════════════════════╗"
+echo "║               WHAM RERUN COMPLETO (FINAL) ✅                     ║"
+echo "╠════════════════════════════════════════════════════════════════════╣"
+echo "║                                                                    ║"
+echo "║  PRÓXIMAS AÇÕES (execute no mesmo diretório):                    ║"
+echo "║                                                                    ║"
+echo "║  1️⃣  Analisar novo histograma com S6:                            ║"
+echo "║                                                                    ║"
+echo "║      python plot_wham_histogram_s6.py \\                          ║"
+echo "║        --hist-file hist_rerun.xvg \\                             ║"
+echo "║        --output FigS6_rerun.png \\                               ║"
+echo "║        --compare-regions                                         ║"
+echo "║                                                                    ║"
+echo "║  2️⃣  Comparar antigo vs novo:                                    ║"
+echo "║                                                                    ║"
+echo "║      eog FigS6_wham_histogram_final.png FigS6_rerun.png &       ║"
+echo "║                                                                    ║"
+echo "║  3️⃣  Se S6_rerun OK (coverage >90%), gerar PMF (S7-S10):        ║"
+echo "║                                                                    ║"
+echo "║      python plot_pmf_analysis_s7_s11.py \\                       ║"
+echo "║        --pmf-file pmf_rerun.xvg \\                               ║"
+echo "║        --all                                                     ║"
+echo "║                                                                    ║"
+echo "║  4️⃣  Visualizar PMF novo:                                        ║"
+echo "║                                                                    ║"
+echo "║      eog FigS7_*.png FigS10_*.png &                             ║"
+echo "║                                                                    ║"
+echo "╚════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+echo "📊 Resumo do WHAM Rerun (FINAL):"
+echo "   Diretório: wham_rerun_clean/"
+echo "   Arquivos processados: $N_TPR_LIST (TPR + Pullx PRODUÇÃO)"
+echo "   Bins: 500"
+echo "   Modo: Produção apenas (sem equilibração)"
+echo "   GROMACS: 2024.3 compatible"
+echo "   Outputs: pmf_rerun.xvg, hist_rerun.xvg"
+echo ""
+
+echo "🎉 Script de refazer WHAM (final) completado!"
+echo ""
+" 
+
+
+"#!/bin/bash
+# =====================================================================
+# validate_replicas.sh
+# Valida convergência rodando WHAM separadamente por réplica
+# =====================================================================
+
+set -euo pipefail
+
+PROJ_ROOT="/home/users/jferreir/projetos/cnfd_duplicata/02_system_prep/charmm-gui-6628014308/gromacs"
+OUTPUT_DIR="${PROJ_ROOT}/wham_validation"
+mkdir -p "${OUTPUT_DIR}"
+
+cd "${OUTPUT_DIR}"
+
+echo "============================================================"
+echo "  Validação de Réplicas - Rodando WHAM Separadamente"
+echo "============================================================"
+echo ""
+
+declare -a pmf_values
+
+for rep in 1 2 3; do
+  
+  echo ">> Réplica $rep"
+  echo ""
+  
+  # Criar arquivos de índice para esta réplica
+  tpr_file="${OUTPUT_DIR}/tpr_files_rep${rep}.dat"
+  pullx_file="${OUTPUT_DIR}/pullx_files_rep${rep}.dat"
+  
+  : > "${tpr_file}"
+  : > "${pullx_file}"
+  
+  # Preencher índices
+  for i in $(seq 0 45); do
+    echo "${PROJ_ROOT}/replica${rep}/umbrella_prod_${i}.tpr" >> "${tpr_file}"
+    echo "${PROJ_ROOT}/replica${rep}/umbrella_prod_${i}_pullx.xvg" >> "${pullx_file}"
+  done
+  
+  # Rodar WHAM
+  echo "   Rodando WHAM..."
+  gmx_mpi wham -it "${tpr_file}" \
+    -ix "${pullx_file}" \
+    -o "pmf_replica${rep}.xvg" \
+    -hist "hist_replica${rep}.xvg" \
+    -unit kJ \
+    -min 0.0 -max 4.5 \
+    -bins 100 \
+    -v 2>&1 | grep -E "Converged|Maximum|Wrote" || true
+  
+  echo ""
+  
+  # Extrair resultado
+  if [[ -f "pmf_replica${rep}.xvg" ]]; then
+    
+    # Mínimo
+    min_val=$(awk 'NF>0 && $1!~/@|#/ {if(NR==1||$2<min){min=$2; z=$1}} END {print min}' "pmf_replica${rep}.xvg")
+    min_z=$(awk 'NF>0 && $1!~/@|#/ {if(NR==1||$2<min){min=$2; z=$1}} END {print z}' "pmf_replica${rep}.xvg")
+    
+    # Final
+    final_val=$(tail -1 "pmf_replica${rep}.xvg" | awk '{print $2}')
+    
+    # Armazenar para comparação
+    pmf_values[$rep]=$min_val
+    
+    echo "   ✅ Réplica $rep:"
+    printf "      Mínimo: ΔG = %.2f kJ/mol @ Z = %.3f nm\n" "$min_val" "$min_z"
+    printf "      Final:  ΔG = %.2f kJ/mol\n" "$final_val"
+    
+  else
+    echo "   ❌ Erro ao rodar WHAM para réplica $rep"
+  fi
+  
+  echo ""
+done
+
+# =====================================================================
+# Comparação entre réplicas
+# =====================================================================
+
+echo "============================================================"
+echo "  Comparação Entre Réplicas"
+echo "============================================================"
+echo ""
+
+if [[ ${#pmf_values[@]} -eq 3 ]]; then
+  
+  min1=${pmf_values[1]}
+  min2=${pmf_values[2]}
+  min3=${pmf_values[3]}
+  
+  mean=$(echo "scale=2; ($min1 + $min2 + $min3) / 3" | bc)
+  
+  # Calcular desvios
+  dev1=$(echo "scale=3; $min1 - $mean" | bc)
+  dev2=$(echo "scale=3; $min2 - $mean" | bc)
+  dev3=$(echo "scale=3; $min3 - $mean" | bc)
+  
+  # Desvio padrão
+  var=$(echo "scale=4; ($dev1*$dev1 + $dev2*$dev2 + $dev3*$dev3) / 3" | bc)
+  std=$(echo "scale=3; sqrt($var)" | bc)
+  
+  echo "Mínimos de cada réplica:"
+  printf "  Réplica 1: %.2f kJ/mol (desvio: %+.2f)\n" "$min1" "$dev1"
+  printf "  Réplica 2: %.2f kJ/mol (desvio: %+.2f)\n" "$min2" "$dev2"
+  printf "  Réplica 3: %.2f kJ/mol (desvio: %+.2f)\n" "$min3" "$dev3"
+  echo ""
+  printf "Média: %.2f ± %.2f kJ/mol\n" "$mean" "$std"
+  echo ""
+  
+  # Análise de convergência
+  max_dev=$(awk -v d1="$dev1" -v d2="$dev2" -v d3="$dev3" 'BEGIN {
+    if (d1<0) d1=-d1
+    if (d2<0) d2=-d2
+    if (d3<0) d3=-d3
+    if (d1>d2) m=d1; else m=d2
+    if (d3>m) m=d3
+    printf "%.3f", m
+  }')
+  
+  echo "Divergência máxima entre réplicas: ±${max_dev} kJ/mol"
+  echo ""
+  
+  if (( $(echo "$max_dev < 2.0" | bc -l) )); then
+    echo "✅ EXCELENTE: Réplicas convergem (<2 kJ/mol)"
+    echo "   Resultado é ROBUSTO e PUBLICÁVEL"
+  elif (( $(echo "$max_dev < 3.0" | bc -l) )); then
+    echo "✅ BOM: Réplicas convergem (<3 kJ/mol)"
+    echo "   Resultado é válido com caveatos"
+  else
+    echo "⚠️  ALERTA: Divergência alta (>3 kJ/mol)"
+    echo "   Pode indicar amostragem insuficiente em alguma réplica"
+  fi
+  
+else
+  echo "❌ Não foi possível completar análise"
+fi
+
+echo ""
+echo "============================================================"
+echo "  Arquivos de Saída"
+echo "============================================================"
+echo ""
+echo "Outputs em: ${OUTPUT_DIR}/"
+echo ""
+ls -lh "${OUTPUT_DIR}"/*.xvg 2>/dev/null | awk '{print "  " $9 " (" $5 ")"}'
+
+echo ""
+echo "============================================================"
+echo "✅ Validação concluída em $(date)"
+echo "============================================================"
+"

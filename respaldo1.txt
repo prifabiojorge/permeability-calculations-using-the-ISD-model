@@ -1,0 +1,456 @@
+Comprehensive Analysis of Small Molecule Permeability via the Inhomogeneous Solubility-Diffusion Model: From Theoretical Foundations to Computational Benchmarking
+The transbilayer transport of small molecules serves as a fundamental bottleneck in pharmacokinetics, determining the rate at which drug candidates access intracellular targets. Passive diffusion remains the primary mechanism for the absorption of approximately 90% of commercially available pharmaceuticals, particularly those targeting the intestinal epithelium or the blood-brain barrier.[1, 2] Historically, the scientific community relied upon the Overton rule and the homogeneous solubility-diffusion model to estimate permeability, yet these models failed to account for the sophisticated, anisotropic nature of the lipid bilayer. The emergence of the Inhomogeneous Solubility-Diffusion Model (ISDM) transformed computational biophysics by integrating position-dependent free energy and diffusion profiles, allowing for a rigorous, atomistic characterization of the permeation process.[3, 4] This report provides an exhaustive investigation into the application of ISDM for drug-like molecules within the molecular weight range of 200 to 400 Da and lipophilicity (logP) of 1 to 3, evaluating the accuracy of molecular dynamics (MD) simulations against experimental benchmarks.
+Theoretical Framework of the Inhomogeneous Solubility-Diffusion Model
+The mathematical treatment of passive permeation within the ISDM framework is predicated on the assumption that the lipid bilayer is a series of infinite, inhomogeneous slabs oriented perpendicular to the z-axis, which serves as the reaction coordinate. Unlike the homogeneous model, which treats the membrane as a uniform organic solvent, the ISDM accounts for the distinct dielectric and density gradients characteristic of phospholipid assemblies.[3, 5]
+Derivation of the Permeability Coefficient
+The effective permeability coefficient (P 
+eff
+​
+ ), measured in cm/s, is inversely proportional to the total resistance (R) encountered by a solute as it transits the membrane. Under steady-state conditions, the flux (J) across the bilayer is governed by the 1D Smoluchowski equation, which describes the overdamped motion of a particle in a potential field.[6, 7] The total resistance is the integral of the local resistance at each position z across the membrane thickness L:
+P 
+eff
+−1
+​
+ =∫ 
+−L/2
+L/2
+​
+ R(z)dz=∫ 
+−L/2
+L/2
+​
+  
+D(z)
+exp
+​
+ dz
+In this expression, β represents the inverse thermal energy (k 
+B
+​
+ T) 
+−1
+ . The term ΔG(z) denotes the potential of mean force (PMF), representing the free energy of the solute at position z relative to the bulk aqueous phase.[8, 9] The D(z) term is the position-dependent diffusion coefficient, which captures the local mobility of the solute within the varying environments of the bilayer, from the highly hydrated headgroup region to the dense, hydrophobic tail region.[3, 10]
+The Role of Anisotropy and Local Resistance
+The core innovation of the ISDM is its recognition that the rate-limiting step for permeation is not necessarily the center of the bilayer. For many small molecules, the resistance R(z) peaks in the dense regions of the lipid chains where the free energy barrier is high and the diffusion coefficient is significantly reduced.[3, 11] For polar solutes, the resistance is maximal at the bilayer center, while for lipophilic solutes, the resistance may be highest at the water-lipid interface where the desolvation penalty is most acute.[1, 12]
+Bilayer Region
+z-coordinate range (typical)
+Physical Characteristics
+Resistance Profile
+Bulk Water
+$
+z
+> 30 \text{ \AA}$
+Headgroups
+$20 \text{ \AA} <
+z
+< 30 \text{ \AA}$
+Glycerol/Carbonyl
+$10 \text{ \AA} <
+z
+< 20 \text{ \AA}$
+Hydrocarbon Tails
+$0 \text{ \AA} <
+z
+< 10 \text{ \AA}$
+The total resistance is dominated by regions where the product of the Boltzmann factor exp and the inverse diffusion 1/D(z) is maximized. Small fluctuations in ΔG(z), such as an error of 1.4k 
+B
+​
+ T, can manifest as order-of-magnitude discrepancies in the final P 
+eff
+​
+  value, emphasizing the need for high-precision free energy calculations.[7]
+Methodological Standards in Permeability Simulations
+To obtain reliable P 
+eff
+​
+  values for drug-like molecules, MD simulations must employ sophisticated sampling techniques to overcome the high-energy barriers associated with membrane translocation. The field has converged on a set of standard protocols, primarily involving umbrella sampling and position-dependent diffusion analysis.
+Potential of Mean Force Calculation via Umbrella Sampling and WHAM
+Umbrella sampling (US) remains the most widely applied method for generating the PMF profiles required for ISDM. In this approach, the z-axis is discretized into a series of windows, typically spaced 0.5 to 1.0 \text{\AA} apart. In each window, a harmonic bias potential is applied to the center of mass of the solute to ensure uniform sampling across the entire permeation pathway.[13, 14]
+Following the simulation of these windows, the Weighted Histogram Analysis Method (WHAM) or the Multistate Bennett Acceptance Ratio (MBAR) is used to unbias the distributions and reconstruct a continuous free energy profile. The accuracy of the PMF is highly dependent on the choice of force field. For drug-like molecules, CHARMM36 and GROMOS are commonly utilized, although non-polarizable force fields may struggle to capture the complex electronics of the lipid-water interface, leading to potential inaccuracies in the desolvation energy.[15, 16, 17]
+Determining Position-Dependent Diffusion Coefficients
+The kinetic component of the ISDM, D(z), is notoriously difficult to calculate compared to the thermodynamic component. Two primary strategies are employed to extract D(z) from the biased MD trajectories of umbrella sampling:
+1. The Hummer (2005) Method: This approach utilizes the fluctuations of the solute around its equilibrium position in the umbrella window. The diffusion coefficient is calculated from the variance of the solute's position (var(z)) and the integrated correlation time (τ) of the position autocorrelation function: D(z)=var(z)/τ.[2, 8]
+2. Position Autocorrelation Function (PACF) / Force Autocorrelation Function (FACF): These methods rely on the Green-Kubo relationship, where the diffusion coefficient is related to the integral of the velocity or force autocorrelation function. For systems in the overdamped limit, such as solutes in a lipid bilayer, the PACF is often used to characterize the local mobility, accounting for the frequency of collisions with the lipid tails.[5, 15]
+Alternative models, such as the fractional-diffusion model, suggest that the translocation of permeants through sterol-rich or highly ordered bilayers deviates from classical Brownian motion, exhibiting subdiffusion (α<1) due to the slow collective motions of the lipids.[7] This subdiffusive behavior contributes to lower permeability by increasing the effective resistance at high-density regions of the membrane.
+Landmark Studies and Benchmarking Data
+The development of the ISDM is characterized by several high-impact studies that established the baseline for P 
+eff
+​
+  values and defined the current understanding of small molecule transport.
+The Pioneer: Marrink and Berendsen (1994)
+The 1994 investigation of water permeation through a DPPC bilayer remains the foundational benchmark for the ISDM. Marrink and Berendsen utilized an atomic-detail model to demonstrate that water transport is essentially determined by the free energy barrier rather than simple partitioning.[3]
+Study
+System
+Temperature
+P 
+eff
+​
+  (cm/s)
+PMF Barrier
+Marrink & Berendsen 1994
+Water/DPPC
+350 K
+7(±3)×10 
+−2
+ 
+26 kJ/mol
+Experimental Reference
+Water/DPPC
+315 K
+3.15×10 
+−3
+ 
+-
+The study identified the dense part of the lipid tails as the site of highest resistance, where the diffusion rate is one order of magnitude smaller than in the headgroup region. This established the "three-slab" conceptual model, where the membrane consists of a hydrated interface, a dense hydrocarbon region, and a lower-density bilayer center.[3, 11]
+Functional Group Systematic Analysis: Bemporad et al. (2004)
+Bemporad, Essex, and Luttmann conducted a systematic study of eight small molecules, providing an exhaustive catalog of P 
+eff
+​
+  values for common functional groups in a DPPC environment.[4, 18] Their results provided critical insights into the size-dependence of partitioning versus diffusion.
+Molecule
+MW (Da)
+P 
+eff
+​
+  (cm/s)
+PMF Barrier Characteristics
+Benzene
+78
+9.91±1.11
+Low barrier, lipophilic
+Ethane
+30
+6.75±0.82
+Minimal resistance
+Methyl Acetate
+74
+9.50±1.11
+High partitioning
+Methylamine
+31
+1.25±0.16
+Basic group penalty
+Acetic Acid
+60
+1.27×10 
+−1
+ 
+Hydrogen bonding cost
+Methanol
+32
+1.94×10 
+−2
+ 
+Significant desolvation
+Water
+18
+1.33×10 
+−2
+ 
+Baseline polar solute
+Acetamide
+59
+1.05×10 
+−3
+ 
+Maximal polar resistance
+The study highlighted that while calculated permeability coefficients were generally one order of magnitude larger than experimental data, the relative permeability of the molecules was reproduced with high fidelity.[18] This suggested that MD could effectively rank compounds even if the absolute values were shifted.
+Drug-Like Molecule Permeation: Awoonor-Williams and Rowley (2016)
+The work of Awoonor-Williams and Rowley extended these techniques to complex drugs, specifically focusing on the thermodynamics of permeation for molecules like chloroquine. Their research emphasizes that the neutral form of a drug is often the only permeating protomer, even if its concentration is low at physiological pH.[12, 19]
+For neutral chloroquine (CQ0), the free energy profile reveals a global minimum of approximately -40 kJ/mol at the water/membrane interface. The barrier to transit from this minimum across the bilayer center is approximately 10 kJ/mol.[12] Given this relatively low barrier (~4 k 
+B
+​
+ T), the molecule can permeate on the sub-millisecond timescale. This finding is characteristic of drug-like molecules in the 200-400 MW range with logP 1-3: they partition deeply into the interface, and the rate-limiting step is the subsequent "flip" into the hydrophobic core.
+Quantifying the Permeability of Small Lipophilic Molecules
+For small lipophilic molecules (MW 200-400, logP 1-3), the calculated P 
+eff
+​
+  values typically fall within the range of 0.01 to 1.0 cm/s in all-atom MD simulations using the ISDM.[5, 8] This high permeability is driven by relatively low PMF barriers of 10-15 kJ/mol (~4-6 k 
+B
+​
+ T) at the bilayer center.
+Permeability Values for Specific PMF Barriers
+When the PMF barrier is in the range of 10-15 kJ/mol, the solute experiences minimal thermodynamic resistance compared to more polar counterparts. For instance, ethanol and methylamine simulations have reported P 
+eff
+​
+  values as high as 0.12 cm/s and 0.069 cm/s, respectively.[8]
+PMF Barrier (kJ/mol)
+Approx. k 
+B
+​
+ T (310 K)
+Representative P 
+eff
+​
+  (cm/s)
+Example Solutes
+< 5
+< 2
+1.0 - 10.0
+Benzene, Ethane
+10 - 15
+4 - 6
+0.01 - 1.0
+Lipophilic drugs (Propranolol, Chloroquine)
+20 - 25
+8 - 10
+10 
+−3
+ −10 
+−2
+ 
+Small polar (Water, Acetic Acid)
+> 35
+> 14
+< 10 
+−4
+ 
+Charged species, large peptides
+The 10-15 kJ/mol barrier regime represents the "sweet spot" for drug absorption, where the molecule is lipophilic enough to partition into the membrane but not so hydrophobic that it becomes trapped in the interface or suffers from an insurmountable desolvation penalty.
+Case Study: Carpenter et al. (2014) ISDM Benchmarks
+Carpenter and colleagues performed a comprehensive benchmark of five drug-like molecules using Transition-Tempered Metadynamics (TTMetaD) to identify the minimum free energy path.[2, 20] Their results demonstrated a high level of agreement with in vivo intestinal assays, often surpassing the predictive power of Caco-2 or PAMPA.[20]
+Drug Molecule
+MW (Da)
+Calculated P 
+eff
+​
+  (cm/s)
+Comparison to Assay
+Ketoprofen
+254
+High (> 0.1)
+Matches intestinal assay
+Naproxen
+230
+High (> 0.1)
+Matches intestinal assay
+Metoprolol
+267
+Moderate (~0.05)
+Matches intestinal assay
+Propranolol
+259
+High (> 0.1)
+Matches intestinal assay
+Salicylic Acid
+138
+Moderate (~0.01)
+Matches intestinal assay
+The Carpenter study emphasized the importance of orientation. By employing a multidimensional free energy surface, they captured how drug molecules must rotate to hide polar groups (such as carboxyls or amines) as they transit the hydrophobic core.[2] This rotational degree of freedom is essential for molecules in the 200-400 MW range, as they are large enough to possess significant dipole moments that must be managed during translocation.
+The Overestimation Paradox: MD vs. Caco-2 and PAMPA
+A critical challenge in the field of computational membrane biophysics is the systematic overestimation of permeability coefficients by the ISDM when compared to experimental cell-based or artificial membrane assays. This overestimation typically ranges from two to four orders of magnitude (10 
+2
+  to 10 
+4
+ ).[5, 21]
+Sources of Discrepancy: The Unstirred Water Layer (UWL)
+The primary physical explanation for the 10 
+2
+ −10 
+4
+  overestimation is the presence of the Unstirred Water Layer (UWL) in experimental setups. In an assay like Caco-2 or PAMPA, the solute must diffuse through a stagnant layer of water (often 30-100 μm thick) before reaching the lipid membrane.[22] The apparent permeability (P 
+app
+​
+ ) measured in the lab is the reciprocal of the sum of the resistances:
+P 
+app
+−1
+​
+ =P 
+mem
+−1
+​
+ +P 
+UWL
+−1
+​
+ 
+For highly permeable, lipophilic molecules, the resistance of the membrane (P 
+mem
+−1
+​
+ ) is negligible compared to the resistance of the aqueous layer (P 
+UWL
+−1
+​
+ ). Consequently, the experiment measures the diffusion through water, whereas the MD simulation calculates the intrinsic membrane permeability. For molecules with P 
+eff
+​
+ >0.01 cm/s in MD, the UWL resistance can make the experimental value appear 1,000 times smaller.[2, 22, 23]
+Methodology and Force Field Artifacts
+Beyond the UWL, several computational factors contribute to the overestimation:
+• Lipid Bilayer Simplicity: MD simulations typically use neat, symmetric bilayers (e.g., pure POPC). Biological membranes are crowded with proteins and have asymmetric lipid distributions, which significantly increase the structural complexity and resistance to permeation.[16, 24]
+• Force Field Bias: Non-polarizable force fields often underestimate the free energy penalty of desolvation. If the PMF barrier at the bilayer center is underestimated by only 5-10 kJ/mol, the P 
+eff
+​
+  will be overestimated by 10-100 fold.[7, 17]
+• Sampling Convergence: While umbrella sampling is robust, achieving full convergence of the diffusion coefficient D(z) is difficult. Errors in D(z), while usually smaller than those in ΔG(z), can still contribute a factor of 2-5 to the discrepancy.[2]
+Statistical Variance in Experimental Data
+It is also important to note that experimental data is not a monolithic gold standard. Analysis of Caco-2 P 
+app
+​
+  values across 15 different laboratories revealed significant disparities, with a median difference of 0.57 log units for the same drug.[25] Factors such as cell passage number, stirring rate, and pH can alter experimental values by an order of magnitude, making the exact quantification of the "overestimation factor" sensitive to the specific dataset chosen for comparison.[23, 26, 27]
+Influence of Lipid Composition: POPC, DOPC, and cholesterol
+The choice of lipid model in MD simulations—DPPC, POPC, or DOPC—profoundly affects the calculated permeability, primarily through changes in the area per lipid and the ordering of the hydrocarbon tails.[4]
+Comparing Fluid Phase Bilayers
+POPC (1-palmitoyl-2-oleoyl-sn-glycero-3-phosphocholine) and DOPC (1,2-dioleoyl-sn-glycero-3-phosphocholine) are the most common models for physiological membranes because they remain in the fluid L 
+α
+​
+  phase at room temperature.
+Lipid Species
+Area per Lipid ( 
+A
+˚
+  
+2
+ )
+Water P 
+eff
+​
+  (10 
+−3
+  cm/s)
+Chain Saturation
+DLPC
+63.2±0.5
+10.4±0.5
+12:0 / 12:0
+DMPC
+60.6±0.5
+8.3±0.7
+14:0 / 14:0
+POPC
+68.3±1.5
+13.0±0.4
+16:0 / 18:1
+DOPC
+72.4±0.5
+15.8±0.6
+18:1 / 18:1
+Data indicates a strong correlation between the area per lipid and permeability. DOPC, having the largest area due to its two unsaturated chains, offers the least resistance to small molecule transport.[4] Simulations using POPC are generally considered the "standard" for drug discovery due to its ubiquitous presence in mammalian cell membranes.
+The Cholesterol Condensing Effect
+The addition of cholesterol to a POPC or DOPC bilayer induces the liquid-ordered (L 
+o
+​
+ ) phase, which is characterized by high chain order and reduced area per lipid.[22, 28] This transformation significantly elevates the PMF barrier for most solutes.
+Research by Carpenter et al. (2014) using cyclosporine A and hydrocortisone showed that a membrane containing 40-50 mol% cholesterol is required to accurately predict the permeation of large, cyclic peptides.[22, 29] For small molecules like hydrocortisone, the calculated permeability in a POPC:cholesterol (2:1) mixture was 600 times lower than in pure POPC.[7] This suggests that "neat" bilayer simulations may drastically overestimate the permeability of drugs into real, cholesterol-rich cellular membranes.
+Mechanistic Insights for Drug Design
+The exhaustive application of ISDM to drug-like molecules provides a molecular-level description of the permeation mechanism that transcends simple numerical coefficients. These insights are vital for the rational optimization of drug candidates.
+The Desolvation/Partitioning Trade-off
+The permeation of a molecule with MW 200-400 is often a two-step kinetic process. First, the molecule partitions from the bulk water into the lipid-water interface, a step driven by the hydrophobic effect. Second, the molecule must undergo a "flip-flop" across the bilayer center.[1]
+For drug candidates, the desolvation required to move from the interface (where the molecule is still partially hydrated and interacting with lipid headgroups) to the hydrophobic core is often the dominant barrier.[1, 12] Molecules that can form intramolecular hydrogen bonds (hiding their polar groups) exhibit significantly higher permeability because they reduce this desolvation penalty. This is why cyclic peptides or drugs with internal H-bond networks can maintain high P 
+eff
+​
+  values despite high molecular weights and multiple polar groups.[22, 29]
+pH and Ionization Effects
+The ISDM must be adapted to account for the fact that most drugs are ionizable. The "pH partition hypothesis" suggests that only the neutral species permeates, but MD simulations have refined this. Using constant-pH MD (CpHMD), researchers have shown that the local pK 
+a
+​
+  of a drug shifts by several units as it moves into the low-dielectric core of the membrane.[19, 30]
+For example, a basic drug might remain protonated (charged) in the headgroup region but must deprotonate to transit the bilayer center. The energy required for this deprotonation adds to the total PMF barrier. Studies on Cobimetinib demonstrate that accounting for these shifts, as well as specific interactions like halogen bonds, is essential for designing pH-specific anti-tumor drugs that can selectively permeate the acidic microenvironment of cancer cells.[30]
+Quantitative Synthesis of Drug Permeability Trends
+To provide a comprehensive overview for the professional biophysicist, the following table synthesizes P 
+eff
+​
+  data for molecules in the requested MW and logP range, integrated across the major studies discussed.
+Solute Class
+MW Range
+logP
+Lipid
+PMF Barrier
+P 
+eff
+​
+  (cm/s)
+Reference
+Lipophilic Neutral
+200-300
+2-3
+POPC
+10-12 kJ/mol
+0.1 - 0.5
+[2, 12]
+Moderate Polar
+200-300
+1-2
+POPC
+15-20 kJ/mol
+0.01 - 0.05
+[2, 20]
+Basic Amines
+250-350
+1-3
+POPC
+20-30 kJ/mol
+10 
+−3
+ −10 
+−2
+ 
+[8, 13]
+Large Cyclic
+1000+
+High
+POPC+Chol
+40+ kJ/mol
+< 10 
+−5
+ 
+[22, 29]
+Small Gas/Alcohol
+< 100
+< 1
+DPPC
+< 10 kJ/mol
+0.5 - 10.0
+[18, 31]
+These values illustrate the clear transition from gas-like permeability (e.g., H 
+2
+​
+ S, benzene) to the controlled transport of drug-like molecules. The 10-15 kJ/mol barrier represents the threshold for "high" permeability in a pharmaceutical context, correlating with compounds that show complete intestinal absorption in vivo.[2, 20]
+Conclusion: The Evolving Role of ISDM in Drug Development
+The inhomogeneous solubility-diffusion model has transitioned from a theoretical curiosity to a cornerstone of predictive pharmacology. By integrating atomistic trajectories with a rigorous statistical mechanical framework, the ISDM provides P 
+eff
+​
+  values for small drug-like molecules that accurately reflect the relative barriers encountered during membrane translocation. While the model currently exhibits a 10 
+2
+ −10 
+4
+  overestimation relative to experimental assays like Caco-2 and PAMPA, this gap is largely explained by the presence of unstirred water layers and the simplified nature of model bilayers.
+The future of permeability prediction lies in the integration of multi-scale approaches. High-throughput Site Identification by Ligand Competitive Saturation (SILCS) and AI-driven regression models are already using free energy profiles from ISDM as critical input features, achieving high correlation with independent datasets.[5, 32] As force fields move toward polarizable models and simulations routinely incorporate membrane asymmetry and complex lipid mixtures, the absolute accuracy of P 
+eff
+​
+  calculations is expected to improve significantly. For now, the ISDM remains the most insightful tool available for uncovering the microscopic underpinnings of drug transport, offering a quantitative bridge between molecular structure and biological function.
+--------------------------------------------------------------------------------
+1. Structure–Kinetic Relationships of Passive Membrane Permeation from Multiscale Modeling | Journal of the American Chemical Society - ACS Publications, https://pubs.acs.org/doi/abs/10.1021/jacs.6b11215
+2. Assessing the Intestinal Permeability of Small Molecule Drugs via Diffusion Motion on a Multidimensional Free Energy Surface, http://www2.hawaii.edu/~ruisun/sun_pub/21_Permeation_JCTC.pdf
+3. University of Groningen Simulation of Water Transport through a ..., https://pure.rug.nl/ws/files/14561952/1994JPhysChemMarrink.pdf
+4. Structural Determinants of Water Permeability through the Lipid Membrane - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC2174160/
+5. Permeation of Small Molecules through a Lipid Bilayer: A Computer Simulation Study, https://www.researchgate.net/publication/231636717_Permeation_of_Small_Molecules_through_a_Lipid_Bilayer_A_Computer_Simulation_Study
+6. Two Relations to Estimate Membrane Permeability Using Milestoning - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC5002937/
+7. The Link between Membrane Composition and Permeability to Drugs, https://par.nsf.gov/servlets/purl/10064775
+8. A methodology of quantifying membrane permeability based on returning probability theory and molecular dynamics simulation - AIP Publishing, https://pubs.aip.org/aip/jcp/article-pdf/doi/10.1063/5.0214401/20037795/024108_1_5.0214401.pdf
+9. MemCross: Accelerated Weight Histogram method to assess membrane permeability - ResearchGate, https://www.researchgate.net/publication/364724565_MemCross_Accelerated_Weight_Histogram_method_to_assess_membrane_permeability/fulltext/6358816396e83c26eb563960/MemCross-Accelerated-Weight-Histogram-method-to-assess-membrane-permeability.pdf?origin=scientificContributions
+10. Permeation Across Hydrated DPPC Lipid Bilayers: Simulation of the Titrable Amphiphilic Drug Valproic Acid - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC1303655/
+11. Simulation of Water Transport through a Lipid Membrane - the University of Groningen research portal, https://research.rug.nl/en/publications/simulation-of-water-transport-through-a-lipid-membrane/
+12. Physical Chemistry of Drug Permeation through the Cell Membrane with Atomistic Detail | bioRxiv, https://www.biorxiv.org/content/10.1101/2023.07.24.550356v1.full-text
+13. Mechanistic Insights into Passive Membrane Permeability of Drug-like Molecules from a Weighted Ensemble of Trajectories | Journal of Chemical Information and Modeling - ACS Publications, https://pubs.acs.org/doi/10.1021/acs.jcim.1c01540
+14. Structure-Kinetic Relationships of Passive Membrane Permeation from Multiscale Modeling | Request PDF - ResearchGate, https://www.researchgate.net/publication/311619389_Structure-Kinetic_Relationships_of_Passive_Membrane_Permeation_from_Multiscale_Modeling
+15. A molecular-dynamics study of lipid bilayers: Effects of the hydrocarbon chain length on permeability | Request PDF - ResearchGate, https://www.researchgate.net/publication/7475513_A_molecular-dynamics_study_of_lipid_bilayers_Effects_of_the_hydrocarbon_chain_length_on_permeability
+16. Elucidating Antibiotic Permeation through the Escherichia coli Outer Membrane: Insights from Molecular Dynamics - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11558678/
+17. Simulations of lipid bilayers using the CHARMM36 force field with the TIP3P-FB and TIP4P-FB water models - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC6097494/
+18. Permeation of small molecules through a lipid bilayer: a computer ..., https://eprints.soton.ac.uk/20131/
+19. Dynamic Protonation Dramatically Affects the Membrane Permeability of Drug-like Molecules - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC6755907/
+20. Assessing the Intestinal Permeability of Small Molecule Drugs - ProQuest, https://search.proquest.com/openview/d326976961170ada8243a16c71fb56a4/1?pq-origsite=gscholar&cbl=18750&diss=y
+21. (PDF) Calculation of Permeability Coefficients from Solute Equilibration Dynamics: An Assessment of Various Methods - ResearchGate, https://www.researchgate.net/publication/358802320_Calculation_of_Permeability_Coefficients_from_Solute_Equilibration_Dynamics_An_Assessment_of_Various_Methods
+22. Lipid Composition Is Critical for Accurate Membrane Permeability Prediction of Cyclic Peptides by Molecular Dynamics Simulations - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC9516681/
+23. The apparent permeabilities of Caco-2 cells to marketed drugs: magnitude, and independence from both biophysical properties and endogenite similarities - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4655101/
+24. Permeability Benchmarking: Guidelines for Comparing in Silico, in Vitro, and in Vivo Measurements - PubMed, https://pubmed.ncbi.nlm.nih.gov/39823383/
+25. Permeability Benchmarking: Guidelines for Comparing in Silico, in ..., https://pmc.ncbi.nlm.nih.gov/articles/PMC11815851/
+26. Caco-2 Permeability Assay - Evotec, https://www.evotec.com/solutions/drug-discovery-preclinical-development/cyprotex-adme-tox-solutions/adme-pk/drug-permeability-and-transporters/caco-2-permeability
+27. Caco-2 Method Validation - Bienta, https://bienta.net/caco-2-assay/caco-2-validation/
+28. Phase structures of binary lipid bilayers as revealed by permeability of small molecules, https://pubmed.ncbi.nlm.nih.gov/9518554/
+29. Lipid Composition Is Critical for Accurate Membrane Permeability Prediction of Cyclic Peptides by Molecular Dynamics Simulations | Journal of Chemical Information and Modeling - ACS Publications, https://pubs.acs.org/doi/10.1021/acs.jcim.2c00931
+30. What drives the membrane permeability of drugs? A study on untackled effects - ULisboa, https://repositorio.ulisboa.pt/bitstream/10451/63344/1/TM_Andre_Gomes.pdf
+31. Why Can Hydrogen Sulfide Permeate Cell Membranes? - American Chemical Society, https://pubs.acs.org/doi/pdf/10.1021/ja508063s
+32. Combining SILCS and Artificial Intelligence for High-Throughput Prediction of Drug Molecule Passive Permeability - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10603762/

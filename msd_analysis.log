@@ -1,0 +1,199 @@
+============================================================
+DIFFUSION PROFILE: MSD PER UMBRELLA WINDOW
+Method: D = MSD(tau) / (2*tau)  [1D Einstein]
+============================================================
+  T = 310.15 K
+  Equilibration skip: 2000 ps
+  MSD fit window: 2.0–20.0 ps
+  Bin width: 0.045 nm
+============================================================
+
+--- Replica 1 (replica1) ---
+  Found 46 windows
+  Win   0: z=4.500 nm  D=1.87e-06 cm2/s  R2=-22.847 !
+  Win   1: z=4.403 nm  D=1.85e-06 cm2/s  R2=-24.350 !
+  Win   2: z=4.300 nm  D=1.85e-06 cm2/s  R2=-20.995 !
+  Win   3: z=4.200 nm  D=1.81e-06 cm2/s  R2=-26.060 !
+  Win   4: z=4.100 nm  D=1.85e-06 cm2/s  R2=-22.206 !
+  Win   5: z=4.000 nm  D=1.89e-06 cm2/s  R2=-20.995 !
+  Win   6: z=3.899 nm  D=1.81e-06 cm2/s  R2=-22.692 !
+  Win   7: z=3.802 nm  D=1.91e-06 cm2/s  R2=-23.850 !
+  Win   8: z=3.702 nm  D=1.85e-06 cm2/s  R2=-24.213 !
+  Win   9: z=3.600 nm  D=1.82e-06 cm2/s  R2=-23.837 !
+  Win  10: z=3.499 nm  D=1.81e-06 cm2/s  R2=-17.292 !
+  Win  11: z=3.401 nm  D=1.79e-06 cm2/s  R2=-13.996 !
+  Win  12: z=3.299 nm  D=1.86e-06 cm2/s  R2=-9.477 !
+  Win  13: z=3.200 nm  D=1.81e-06 cm2/s  R2=-10.638 !
+  Win  14: z=3.100 nm  D=1.73e-06 cm2/s  R2=-7.283 !
+  Win  15: z=3.001 nm  D=1.65e-06 cm2/s  R2=-4.865 !
+  Win  16: z=2.904 nm  D=1.58e-06 cm2/s  R2=-5.997 !
+  Win  17: z=2.806 nm  D=1.67e-06 cm2/s  R2=-3.185 !
+  Win  18: z=2.713 nm  D=1.42e-06 cm2/s  R2=-3.153 !
+  Win  19: z=2.611 nm  D=1.41e-06 cm2/s  R2=-3.079 !
+  Win  20: z=2.507 nm  D=1.43e-06 cm2/s  R2=-3.344 !
+  Win  21: z=2.390 nm  D=1.34e-06 cm2/s  R2=-4.730 !
+  Win  22: z=2.297 nm  D=1.31e-06 cm2/s  R2=-3.650 !
+  Win  23: z=2.192 nm  D=1.35e-06 cm2/s  R2=-3.354 !
+  Win  24: z=2.081 nm  D=1.25e-06 cm2/s  R2=-7.256 !
+  Win  25: z=1.987 nm  D=1.21e-06 cm2/s  R2=-5.335 !
+  Win  26: z=1.900 nm  D=1.18e-06 cm2/s  R2=-5.594 !
+  Win  27: z=1.795 nm  D=1.25e-06 cm2/s  R2=-4.725 !
+  Win  28: z=1.689 nm  D=1.18e-06 cm2/s  R2=-6.282 !
+  Win  29: z=1.590 nm  D=1.23e-06 cm2/s  R2=-4.243 !
+  Win  30: z=1.495 nm  D=1.15e-06 cm2/s  R2=-5.767 !
+  Win  31: z=1.399 nm  D=1.20e-06 cm2/s  R2=-6.309 !
+  Win  32: z=1.304 nm  D=1.21e-06 cm2/s  R2=-5.964 !
+  Win  33: z=1.211 nm  D=1.15e-06 cm2/s  R2=-5.375 !
+  Win  34: z=1.115 nm  D=1.23e-06 cm2/s  R2=-5.315 !
+  Win  35: z=1.016 nm  D=1.28e-06 cm2/s  R2=-6.338 !
+  Win  36: z=0.909 nm  D=1.19e-06 cm2/s  R2=-5.469 !
+  Win  37: z=0.809 nm  D=1.27e-06 cm2/s  R2=-7.624 !
+  Win  38: z=0.720 nm  D=1.29e-06 cm2/s  R2=-6.717 !
+  Win  39: z=0.615 nm  D=1.20e-06 cm2/s  R2=-7.367 !
+  Win  40: z=0.524 nm  D=1.30e-06 cm2/s  R2=-6.536 !
+  Win  41: z=0.418 nm  D=1.23e-06 cm2/s  R2=-9.402 !
+  Win  42: z=0.309 nm  D=1.34e-06 cm2/s  R2=-12.684 !
+  Win  43: z=0.209 nm  D=1.41e-06 cm2/s  R2=-8.490 !
+  Win  44: z=0.109 nm  D=1.29e-06 cm2/s  R2=-11.351 !
+  Win  45: z=0.041 nm  D=6.09e-07 cm2/s  R2=-59.741 !
+
+--- Replica 2 (replica2) ---
+  Found 46 windows
+  Win   0: z=4.500 nm  D=1.85e-06 cm2/s  R2=-22.010 !
+  Win   1: z=4.400 nm  D=1.81e-06 cm2/s  R2=-27.070 !
+  Win   2: z=4.301 nm  D=1.87e-06 cm2/s  R2=-23.439 !
+  Win   3: z=4.201 nm  D=1.80e-06 cm2/s  R2=-30.581 !
+  Win   4: z=4.101 nm  D=1.88e-06 cm2/s  R2=-21.938 !
+  Win   5: z=4.001 nm  D=1.87e-06 cm2/s  R2=-20.915 !
+  Win   6: z=3.901 nm  D=1.82e-06 cm2/s  R2=-22.587 !
+  Win   7: z=3.799 nm  D=1.83e-06 cm2/s  R2=-22.834 !
+  Win   8: z=3.701 nm  D=1.86e-06 cm2/s  R2=-16.218 !
+  Win   9: z=3.600 nm  D=1.81e-06 cm2/s  R2=-20.809 !
+  Win  10: z=3.500 nm  D=1.81e-06 cm2/s  R2=-16.695 !
+  Win  11: z=3.401 nm  D=1.82e-06 cm2/s  R2=-15.838 !
+  Win  12: z=3.299 nm  D=1.77e-06 cm2/s  R2=-13.744 !
+  Win  13: z=3.201 nm  D=1.75e-06 cm2/s  R2=-11.268 !
+  Win  14: z=3.101 nm  D=1.75e-06 cm2/s  R2=-9.165 !
+  Win  15: z=3.004 nm  D=1.62e-06 cm2/s  R2=-6.692 !
+  Win  16: z=2.900 nm  D=1.68e-06 cm2/s  R2=-6.034 !
+  Win  17: z=2.808 nm  D=1.60e-06 cm2/s  R2=-3.554 !
+  Win  18: z=2.708 nm  D=1.40e-06 cm2/s  R2=-3.689 !
+  Win  19: z=2.611 nm  D=1.44e-06 cm2/s  R2=-4.722 !
+  Win  20: z=2.498 nm  D=1.34e-06 cm2/s  R2=-4.721 !
+  Win  21: z=2.401 nm  D=1.37e-06 cm2/s  R2=-4.687 !
+  Win  22: z=2.285 nm  D=1.27e-06 cm2/s  R2=-7.197 !
+  Win  23: z=2.189 nm  D=1.24e-06 cm2/s  R2=-5.646 !
+  Win  24: z=2.080 nm  D=1.24e-06 cm2/s  R2=-8.022 !
+  Win  25: z=1.979 nm  D=1.35e-06 cm2/s  R2=-5.041 !
+  Win  26: z=1.884 nm  D=1.19e-06 cm2/s  R2=-5.905 !
+  Win  27: z=1.800 nm  D=1.09e-06 cm2/s  R2=-4.762 !
+  Win  28: z=1.702 nm  D=1.19e-06 cm2/s  R2=-4.903 !
+  Win  29: z=1.589 nm  D=1.16e-06 cm2/s  R2=-5.079 !
+  Win  30: z=1.502 nm  D=1.18e-06 cm2/s  R2=-8.308 !
+  Win  31: z=1.409 nm  D=1.19e-06 cm2/s  R2=-4.781 !
+  Win  32: z=1.306 nm  D=1.19e-06 cm2/s  R2=-5.060 !
+  Win  33: z=1.208 nm  D=1.21e-06 cm2/s  R2=-5.930 !
+  Win  34: z=1.116 nm  D=1.25e-06 cm2/s  R2=-4.362 !
+  Win  35: z=1.017 nm  D=1.12e-06 cm2/s  R2=-5.740 !
+  Win  36: z=0.914 nm  D=1.18e-06 cm2/s  R2=-5.155 !
+  Win  37: z=0.828 nm  D=1.15e-06 cm2/s  R2=-6.004 !
+  Win  38: z=0.717 nm  D=1.28e-06 cm2/s  R2=-9.305 !
+  Win  39: z=0.623 nm  D=1.29e-06 cm2/s  R2=-12.011 !
+  Win  40: z=0.522 nm  D=1.28e-06 cm2/s  R2=-9.743 !
+  Win  41: z=0.411 nm  D=1.35e-06 cm2/s  R2=-12.377 !
+  Win  42: z=0.306 nm  D=1.39e-06 cm2/s  R2=-14.184 !
+  Win  43: z=0.202 nm  D=1.31e-06 cm2/s  R2=-10.739 !
+  Win  44: z=0.108 nm  D=1.35e-06 cm2/s  R2=-7.992 !
+  Win  45: z=0.041 nm  D=6.53e-07 cm2/s  R2=-48.479 !
+
+--- Replica 3 (replica3) ---
+  Found 46 windows
+  Win   0: z=4.500 nm  D=1.83e-06 cm2/s  R2=-24.751 !
+  Win   1: z=4.400 nm  D=1.84e-06 cm2/s  R2=-26.377 !
+  Win   2: z=4.300 nm  D=1.79e-06 cm2/s  R2=-27.606 !
+  Win   3: z=4.199 nm  D=1.83e-06 cm2/s  R2=-28.071 !
+  Win   4: z=4.099 nm  D=1.85e-06 cm2/s  R2=-23.344 !
+  Win   5: z=3.999 nm  D=1.80e-06 cm2/s  R2=-25.082 !
+  Win   6: z=3.900 nm  D=1.86e-06 cm2/s  R2=-21.185 !
+  Win   7: z=3.800 nm  D=1.85e-06 cm2/s  R2=-26.360 !
+  Win   8: z=3.701 nm  D=1.86e-06 cm2/s  R2=-20.881 !
+  Win   9: z=3.600 nm  D=1.85e-06 cm2/s  R2=-17.675 !
+  Win  10: z=3.499 nm  D=1.80e-06 cm2/s  R2=-18.610 !
+  Win  11: z=3.401 nm  D=1.84e-06 cm2/s  R2=-13.132 !
+  Win  12: z=3.301 nm  D=1.83e-06 cm2/s  R2=-12.771 !
+  Win  13: z=3.200 nm  D=1.80e-06 cm2/s  R2=-10.170 !
+  Win  14: z=3.102 nm  D=1.76e-06 cm2/s  R2=-6.748 !
+  Win  15: z=3.002 nm  D=1.63e-06 cm2/s  R2=-8.733 !
+  Win  16: z=2.902 nm  D=1.57e-06 cm2/s  R2=-4.493 !
+  Win  17: z=2.808 nm  D=1.45e-06 cm2/s  R2=-4.256 !
+  Win  18: z=2.706 nm  D=1.49e-06 cm2/s  R2=-3.471 !
+  Win  19: z=2.608 nm  D=1.48e-06 cm2/s  R2=-2.854 !
+  Win  20: z=2.502 nm  D=1.30e-06 cm2/s  R2=-3.957 !
+  Win  21: z=2.396 nm  D=1.28e-06 cm2/s  R2=-4.038 !
+  Win  22: z=2.293 nm  D=1.24e-06 cm2/s  R2=-5.380 !
+  Win  23: z=2.192 nm  D=1.25e-06 cm2/s  R2=-6.183 !
+  Win  24: z=2.090 nm  D=1.18e-06 cm2/s  R2=-5.632 !
+  Win  25: z=1.989 nm  D=1.28e-06 cm2/s  R2=-6.603 !
+  Win  26: z=1.890 nm  D=1.22e-06 cm2/s  R2=-5.830 !
+  Win  27: z=1.801 nm  D=1.26e-06 cm2/s  R2=-4.997 !
+  Win  28: z=1.694 nm  D=1.26e-06 cm2/s  R2=-4.258 !
+  Win  29: z=1.596 nm  D=1.19e-06 cm2/s  R2=-4.484 !
+  Win  30: z=1.500 nm  D=1.12e-06 cm2/s  R2=-5.378 !
+  Win  31: z=1.403 nm  D=1.24e-06 cm2/s  R2=-6.575 !
+  Win  32: z=1.309 nm  D=1.11e-06 cm2/s  R2=-6.285 !
+  Win  33: z=1.205 nm  D=1.20e-06 cm2/s  R2=-5.198 !
+  Win  34: z=1.117 nm  D=1.23e-06 cm2/s  R2=-6.325 !
+  Win  35: z=1.018 nm  D=1.22e-06 cm2/s  R2=-5.472 !
+  Win  36: z=0.912 nm  D=1.18e-06 cm2/s  R2=-9.702 !
+  Win  37: z=0.827 nm  D=1.22e-06 cm2/s  R2=-8.918 !
+  Win  38: z=0.714 nm  D=1.19e-06 cm2/s  R2=-7.935 !
+  Win  39: z=0.617 nm  D=1.26e-06 cm2/s  R2=-7.200 !
+  Win  40: z=0.522 nm  D=1.33e-06 cm2/s  R2=-15.846 !
+  Win  41: z=0.409 nm  D=1.39e-06 cm2/s  R2=-11.243 !
+  Win  42: z=0.308 nm  D=1.29e-06 cm2/s  R2=-12.558 !
+  Win  43: z=0.198 nm  D=1.24e-06 cm2/s  R2=-9.697 !
+  Win  44: z=0.105 nm  D=1.32e-06 cm2/s  R2=-10.411 !
+  Win  45: z=0.041 nm  D=6.45e-07 cm2/s  R2=-53.175 !
+
+  Total valid windows: 138
+  Mean R^2: -11.853 (min=-59.741)
+
+--- Binning into profile ---
+
+--- Writing diffusion_profile_msd.dat ---
+  Written 54 bins to diffusion_profile_msd.dat
+  z range: 0.022 - 4.522 nm
+  D range: 635.6196 - 1865.9877 (10^-5 cm^2/s)
+  D range: 6.36e-03 - 1.87e-02 cm^2/s
+  Per-replica: diffusion_profile_msd_rep1.dat (46 points)/home/users/jferreir/projetos/cnfd_duplicata/02_system_prep/charmm-gui-6628014308/gromacs/25_calculate_diffusion_msd.py:469: DeprecationWarning: `trapz` is deprecated. Use `trapezoid` instead, or one of the numerical integration functions in `scipy.integrate`.
+  R_total = np.trapz(integrand, zg * NM_TO_CM)
+
+  Per-replica: diffusion_profile_msd_rep2.dat (46 points)
+  Per-replica: diffusion_profile_msd_rep3.dat (46 points)
+
+--- Summary ---
+  Core (z<0.5)             : D_avg=1.19e-02, D_min=6.36e-03, D_max=1.34e-02 cm^2/s
+  Acyl (0.5-1.5)           : D_avg=1.22e-02, D_min=1.15e-02, D_max=1.30e-02 cm^2/s
+  Headgroup (1.5-2.5)      : D_avg=1.25e-02, D_min=1.15e-02, D_max=1.36e-02 cm^2/s
+  Water (2.5-3.5)          : D_avg=1.65e-02, D_min=1.42e-02, D_max=1.82e-02 cm^2/s
+  Bulk (>3.5)              : D_avg=1.84e-02, D_min=1.81e-02, D_max=1.87e-02 cm^2/s
+
+--- Comparison: MSD vs Hummer ---
+  Core (z<0.5)        : MSD=1186.1075  Hummer=0.1032  ratio=11489.24
+  Min D (z~2.2)       : MSD=1262.2722  Hummer=0.0472  ratio=26736.76
+  Bulk (>3.5)         : MSD=1843.8061  Hummer=1.4384  ratio=1281.84
+
+--- Quick P_eff estimate (combined PMF + MSD D) ---
+  PMF files: 3 replicas
+  Integration: z=[0.022, 4.489] nm
+  R_total = 4.0248e-04 s/cm
+  P_eff   = 2.4846e+03 cm/s
+  log10(P_eff) = 3.40
+
+============================================================
+MSD DIFFUSION PROFILE COMPLETE
+============================================================
+
+Output: diffusion_profile_msd.dat
+To use with P_eff calculation:
+  python 30_calculate_peff.py

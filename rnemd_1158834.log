@@ -1,0 +1,98 @@
+============================================
+Carregando módulos GROMACS...
+============================================
+✓ GROMACS carregado: /opt/spack/opt/spack/linux-oracle8-zen2/gcc-12.2.0/gromacs-2024.3-j2oyu5lp64p4eljyelewx6tgb25exhwp/bin/gmx_mpi
+
+============================================
+Configurando diretório de trabalho...
+============================================
+Working directory: /scratch/local/1158834_RNEMD
+Copiando arquivos de entrada...
+Copiando diretório toppar...
+✓ Todos os arquivos de entrada presentes.
+
+============================================
+Executando grompp (criando TPR)...
+============================================
+[1769988408.144816] [r5gn02:3943882:0]     ucp_context.c:1521 UCX  WARN  UCP version is incompatible, required: 1.14, actual: 1.11 (release 2 /opt/ohpc/pub/mpi/ucx-ohpc/1.11.2/lib/libucp.so.0)
+checking input for internal consistency...
+
+Setting the LD random seed to -537952641
+
+processing topology...
+
+Generated 977 of the 990 non-bonded parameter combinations
+
+Generated 504 of the 990 1-4 parameter combinations
+
+Excluding 3 bonded neighbours molecule type 'CNF'
+
+turning H bonds into constraints...
+
+Excluding 3 bonded neighbours molecule type 'CHL1'
+
+turning H bonds into constraints...
+
+Excluding 3 bonded neighbours molecule type 'POPC'
+
+turning H bonds into constraints...
+
+Excluding 3 bonded neighbours molecule type 'POPE'
+
+turning H bonds into constraints...
+
+Excluding 3 bonded neighbours molecule type 'PSM'
+
+turning H bonds into constraints...
+
+Excluding 1 bonded neighbours molecule type 'POT'
+
+turning H bonds into constraints...
+
+Excluding 1 bonded neighbours molecule type 'CLA'
+
+turning H bonds into constraints...
+
+Excluding 2 bonded neighbours molecule type 'TIP3'
+
+turning H bonds into constraints...
+
+processing coordinates...
+
+double-checking input for internal consistency...
+
+converting bonded parameters...
+
+initialising group options...
+
+The largest distance between excluded atoms is 0.418 nm between atom 200 and 210
+
+Determining Verlet buffer for a tolerance of 0.005 kJ/mol/ps at 310 K
+
+Calculated rlist for 1x1 atom pair-list as 1.082 nm, buffer size 0.082 nm
+
+Set rlist, assuming 4x4 atom pair-list, to 1.008 nm, buffer size 0.008 nm
+
+Note that mdrun will redetermine rlist based on the actual pair-list setup
+Calculating fourier grid dimensions for X Y Z
+Using a fourier grid of 60x60x96, spacing 0.118 0.118 0.113
+
+Estimate for the relative computational load of the PME mesh part: 0.23
+
+writing run input file...
+============================================
+Iniciando backup dos arquivos de output...
+============================================
+Copiando arquivos CRÍTICOS para análise...
+Copiando arquivos de estrutura...
+Copiando trajetória comprimida (pode demorar)...
+
+Arquivos presentes no scratch antes da remoção:
+total 3.3M
+-rw-r--r-- 1 jferreir DSUsers 2.3M Feb  1 20:26 conf_23.gro
+-rw-r--r-- 1 jferreir DSUsers 996K Feb  1 20:26 index.ndx
+-rw-r--r-- 1 jferreir DSUsers  13K Feb  1 20:26 mdout.mdp
+-rw-r--r-- 1 jferreir DSUsers 6.6K Feb  1 20:26 rnemd_pull.mdp
+-rw-r--r-- 1 jferreir DSUsers  642 Feb  1 20:26 topol.top
+drwxr-xr-x 3 jferreir DSUsers  166 Feb  1 20:26 toppar
+Limpeza concluída.

@@ -1,0 +1,28 @@
+P_eff SUMMARY TABLE
+============================================================
+beta = 0.3878 mol/kJ, RT = 2.5787 kJ/mol
+
+D_source   PMF              P_eff(cm/s)    log10
+---------- ------------ --------------- --------
+Hummer     rep1              2.5889e-01    -0.59
+Hummer     rep2              1.7757e-01    -0.75
+Hummer     rep3              1.2344e-01    -0.91
+Hummer     combined          1.8168e-01    -0.74
+RNEMD_x10  rep1              1.7016e-02    -1.77
+RNEMD_x10  rep2              1.9037e-02    -1.72
+RNEMD_x10  rep3              2.2006e-02    -1.66
+RNEMD_x10  combined          1.9351e-02    -1.71
+
+
+D_WATER COMPARISON
+----------------------------------------
+Hummer D_water(z>4)  = 1.5125e-05 cm2/s
+RNEMD D_water(z>4)   = 7.9873e-09 cm2/s (10x corrected)
+
+Expected D_CNFD_water (Stokes-Einstein):
+  r ~ 0.4 nm, eta = 8.9e-4 Pa.s (water 310K)
+  D_SE = 6.3751e-10 m2/s = 6.3751e-06 cm2/s
+
+INTERPRETATION:
+  Hummer D_water = 1.51e-05 -- REASONABLE for CNFD in TIP3P
+  RNEMD D_water = 7.99e-09 -- VERY LOW, suggests RNEMD method issues
