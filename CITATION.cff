@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite the associated manuscript and this archived release."
+title: "Free-Energy and Position-Dependent Diffusion Profiles Shape Passive Permeation of a Semisynthetic Naphthoquinone across a Model Lipid Bilayer"
+version: 2.0.0
+date-released: 2026-07-13
+license: CC-BY-4.0
+repository-code: "https://github.com/prifabiojorge/permeability-calculations-using-the-ISD-model"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.19422534
+    description: Zenodo concept DOI for all archived versions
+authors:
+  - family-names: Ferreira
+    given-names: Fábio J. N.
+  - family-names: Machado
+    given-names: Tallita Marques
+  - family-names: Guilhon-Simplicio
+    given-names: Fernanda

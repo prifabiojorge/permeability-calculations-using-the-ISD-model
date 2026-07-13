@@ -1,113 +1,99 @@
-# CNFD Membrane Permeability - Reproducibility Package
+# CNFD Membrane Permeability: Processed-Data Reproducibility Package
 
-This repository contains all essential data, scripts, and input files required to reproduce the results of the study "Membrane Permeability of a Semi-Synthetic Naphthoquinone Derivative Across Intestinal Enterocyte Membranes: Insights from Enhanced Sampling Molecular Dynamics" submitted to the Journal of Chemical Information and Modeling.
+This repository supports the revised study *Free-Energy and Position-Dependent Diffusion Profiles Shape Passive Permeation of a Semisynthetic Naphthoquinone across a Model Lipid Bilayer*, prepared for *The Journal of Physical Chemistry B*.
 
-## Contents
+It is a processed-data reproducibility package. It contains the archived production topology, representative simulation inputs, PMF and diffusion profiles, comparator summaries, deterministic analyses, and final figure assets. It does not contain the multi-terabyte production trajectories.
 
-- `data/`: Processed simulation data (PMF profiles, position-dependent diffusion coefficients, bootstrap uncertainty estimates)
-- `inputs/`: GROMACS input files (.mdp), topology files (.top, .itp), initial structures (.gro), and molecular structure files (.mol2, .sdf)
-- `scripts/`: Python and Bash scripts for data analysis and figure generation
-- `figures/`: Generated publication figures (if any)
+## Scope
 
-## Requirements
+The reported quantity is intrinsic lipid-phase permeability from the inhomogeneous solubility-diffusion (ISD) model. It is not numerically interchangeable with cellular `P_app`, intestinal-perfusion `P_eff`, oral bioavailability, or Biopharmaceutics Classification System class.
 
-- GROMACS 2024.3 (or compatible version)
-- Python ≥ 3.11 with NumPy, SciPy, Matplotlib
-- Bash shell (for workflow scripts)
+The numerical-ACF and fitted-PACF treatments both use the Hummer position-autocorrelation formalism. The fitted-PACF result is a sensitivity analysis, not an independent diffusion model.
 
-## Simulation Parameters
+| Treatment | Role | CNFD intrinsic `P_eff` (cm s-1) |
+|---|---|---:|
+| Numerical ACF integration | Primary | `9.09e-2` |
+| Bi-exponential PACF fit | Sensitivity | `1.14e-1` |
 
-### Force Field and Partial Charges
-- Force field: CHARMM36m with TIP3P water model (GROMACS 2024.3)
-- Partial charges: RESP charges derived via R.E.D. Server from B3LYP/6‑31G(d,p) electrostatic potentials with implicit solvation (CPCM, water), processed through CGenFF v4.6 with rounding to 0.001 e and neutrality adjustment. The final charges are provided in `inputs/topologies/cnfd.itp`.
+The archived coordinate spans one half of a symmetric bilayer. The half-bilayer resistance is doubled exactly once before calculating `P_eff = 1 / R_total`.
 
-### Topology Files
+## Audited System and Protocol
 
-The complete set of topology files required to reproduce the simulations:
+The neutral periodic system contains 51,966 atoms: one CNFD (`CNF`), 80 POPC, 40 POPE, 42 cholesterol (`CHL1`), 14 PSM, 10,426 TIP3P waters, 27 potassium ions, and 27 chloride ions. The actual lipid counts are `80:40:42:14`; they are not an exact 4:3:2:1 composition.
 
-| File | Description |
-|------|-------------|
-| `inputs/topologies/topol.top` | Main topology file (includes all ITPs below) |
-| `inputs/topologies/toppar/forcefield.itp` | CHARMM36m force field definitions |
-| `inputs/topologies/toppar/CNF.itp` | CNFD ligand topology (28 atoms, CGenFF charges) |
-| `inputs/topologies/toppar/POPC.itp` | 1-palmitoyl-2-oleoyl-sn-glycero-3-phosphocholine |
-| `inputs/topologies/toppar/POPE.itp` | 1-palmitoyl-2-oleoyl-sn-glycero-3-phosphoethanolamine |
-| `inputs/topologies/toppar/CHL1.itp` | Cholesterol |
-| `inputs/topologies/toppar/PSM.itp` | N-palmitoyl-sphingomyelin |
-| `inputs/topologies/toppar/TIP3.itp` | TIP3P water model |
-| `inputs/topologies/toppar/POT.itp` | Potassium ion (K⁺) |
-| `inputs/topologies/toppar/CLA.itp` | Chloride ion (Cl⁻) |
-| `inputs/topologies/cnfd.itp` | Alternative CNFD topology (for reference) |
-| `inputs/topologies/cnf_ffbonded.itp` | CNFD bonded parameters (CGenFF) |
+- GROMACS 2024.3; CHARMM36 lipid parameters, CGenFF-derived CNFD parameters, and TIP3P water.
+- CNFD has 28 atoms and net charge zero. The archived source report records CGenFF analogy penalties, including terms above 50; see [parameterization provenance](docs/PARAMETERIZATION.md).
+- Six-stage post-minimization equilibration totaling 1.875 ns.
+- 46 restrained windows from approximately 4.5 nm in bulk water to the bilayer center, at approximately 0.1 nm spacing.
+- Harmonic pull force constant: 1000 kJ mol-1 nm-2.
+- Nine simulated-tempering states from 310.15 to 374.15 K.
+- Three independently seeded replicas. CNFD production accumulated two 10 ns segments per window, totaling 20 ns per window and replica.
 
-The main topology (`topol.top`) defines the system composition:
-- 1× CNF, 42× CHL1, 80× POPC, 40× POPE, 14× PSM, 27× K⁺, 27× Cl⁻, 10426× TIP3
+## Canonical Metrics
 
-### Membrane System
-- Lipid composition: POPC:POPE:cholesterol:PSM = 4:3:2:1 molar ratio
-- Total lipids: 256 (128 per leaflet)
-- Water molecules: ~52,000 TIP3P
-- Ions: Na⁺, K⁺, Cl⁻ approximating physiological ionic strength (150 mM total monovalent ion concentration)
-- Total atoms: ~170,000
-- Box dimensions: approximately 9.5 nm × 9.5 nm × 12 nm
+The following values are regenerated by `scripts/analysis/40_reviewer_metric_audit.py`.
 
-### Umbrella Sampling Protocol
-- Windows: 46 windows spanning z = -2 to +5 nm
-- Force constant: 3000 kJ·mol⁻¹·nm⁻²
-- Production time: 20 ns per window
-- Replicas: 3 independent replicas
+- Full-profile PMF pairwise RMSD: `1.34 +/- 0.07 kJ mol-1`.
+- Non-bulk (`z <= 3.5 nm`) RMSD sensitivity: `1.51 +/- 0.08 kJ mol-1`.
+- Primary numerical-ACF diffusion range: `2.79e-7` to `1.62e-5 cm2 s-1`.
+- Fitted-PACF sensitivity range: `4.51e-7` to `1.80e-5 cm2 s-1`.
+- Operational-core resistance: `81.4%` for the combined primary profile; `80.5 +/- 2.3%` across independently normalized PMF replicas; `82.8%` for fitted-PACF sensitivity.
 
-### Simulated Tempering (ST‑eUS)
-- Temperature ladder: 9 evenly spaced states from 310.15 K to 374.15 K
-- λ values: 0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0
-- Integrator: md‑vv (velocity‑Verlet)
+The resistance fractions depend on the coordinate boundary, PMF normalization, and correlation-time treatment. They are model-conditioned decompositions, not universal physical constants.
 
-Input files for equilibration and production are provided in `inputs/gromacs/`. The ST‑eUS parameters are defined in `inputs/gromacs/template_prod_steus.mdp`.
+## Comparator Context
 
-## Processed Data
+Beta-lapachone (`LAP`) and plumbagin (`PLU`) were processed with the same 46-window, three-replica convention.
 
-- PMF profiles: `data/pmf/pmf_replica1.xvg`, `pmf_replica2.xvg`, `pmf_replica3.xvg` (full‑length profiles also available as `*_full.xvg`)
-- Position‑dependent diffusion coefficients: `data/diffusion/diffusion_profile.dat` (Hummer's method), `diffusion_profile_msd.dat` (MSD), `diffusion_profile_pacf.dat` (PACF)
-- Bootstrap uncertainty estimates: `data/bootstrap/bsResult_replica1.xvg`, `bsResult_replica2.xvg`, `bsResult_replica3.xvg` (full‑length also available)
+| Compound | Numerical ACF, primary (cm s-1) | Fitted PACF, sensitivity (cm s-1) |
+|---|---:|---:|
+| CNFD | `9.09e-2` | `1.14e-1` |
+| Beta-lapachone | `1.06e-1` | `5.24e-2` |
+| Plumbagin | `2.35` | `2.88` |
 
-## Analysis Scripts
+CNFD and beta-lapachone reverse order between correlation-time treatments, so no rank ordering is claimed for that pair. Plumbagin remains clearly separated by its favorable central PMF and larger intrinsic lipid-phase permeability. Experimental cellular and intestinal transport reports are retained as assay-specific context, not as force-field calibration or direct experimental validation of CNFD.
 
-- `scripts/analysis/30_calculate_peff.py`: Calculate effective permeability from PMF and diffusion profiles
-- `scripts/analysis/20_calculate_diffusion_hummer_full.py`: Compute diffusion coefficients using Hummer's method
-- `scripts/analysis/25_calculate_diffusion_msd.py`: Compute diffusion coefficients using mean‑square displacement (MSD)
-- `scripts/analysis/26_calculate_diffusion_pacf.py`: Compute diffusion coefficients using position autocorrelation function (PACF)
+## Repository Layout
 
-## Reproducing Key Results
+```text
+analysis/exploratory_states/  frozen matrices and robustness outputs for Figures S7-S8
+data/audit/                  canonical P_eff and reviewer-metric outputs
+data/bootstrap/              CNFD PMF bootstrap profiles
+data/comparators/            LAP/PLU profiles and PBC-aware structural summaries
+data/diffusion/              CNFD primary and sensitivity diffusion profiles
+data/pmf/                    three CNFD PMF replicas
+figures/main/                final Figures 1-4
+inputs/                      representative GROMACS inputs, structures, and topology
+metadata/                    immutable release contract
+scripts/analysis/            canonical numerical analyses
+scripts/validation/          repository-level architecture gate
+```
 
-To reproduce the central finding (P_eff = 0.11 cm/s reported in the manuscript):
+## Reproduce the Canonical Numbers
 
-1. Install the required Python packages (see `requirements.txt`).
-2. Run the analysis script:
-   ```bash
-   cd scripts/analysis
-   python 30_calculate_peff.py
-   ```
+Python 3.11 or later is sufficient for the core analyses.
 
-The script reads the PMF and diffusion profiles from the `data/` directory and outputs the permeability coefficient. Using the provided data, the script yields **P_eff = 0.1234 cm/s (replica 3 + Hummer)**, which lies within the reported uncertainty of 0.11 ± 0.03 cm/s.
+```bash
+python -m pip install -r requirements.txt
+python scripts/analysis/30_calculate_peff.py
+python scripts/analysis/40_reviewer_metric_audit.py
+python scripts/validation/validate_repository.py
+```
 
-## Molecular Structure of CNFD
+Expected gates:
 
-- SMILES: `c12c(C(=O)C(=O)C3=C1O[C@@H]1[C@H]3CC=C1)cccc2`
-- MOL2: `inputs/structures/cnfd.mol2`
-- SDF: `inputs/structures/CNFD.sdf`
+```text
+ARCHITECT_PEFF_RECALCULATION=PASS
+ARCHITECT_REVIEWER_METRICS=PASS
+ARCHITECT_RELEASE=PASS
+```
 
-## License
+See [reproducibility instructions](docs/REPRODUCIBILITY.md) and the [data dictionary](docs/DATA_DICTIONARY.md).
 
-This work is licensed under a Creative Commons Attribution 4.0 International License (CC‑BY 4.0). See the `LICENSE` file for details.
+## Data Availability
 
-## Citation
+Production trajectories are available from the corresponding author upon reasonable request because of file-size constraints. No proprietary or restricted data were used. The Zenodo concept DOI for this repository is [10.5281/zenodo.19422534](https://doi.org/10.5281/zenodo.19422534); the exact DOI for `v2.0.0` is recorded in the corresponding GitHub release after archival.
 
-If you use this data or code in your research, please cite the original manuscript (currently under review at JCIM) and this repository.
+## License and Citation
 
-## Contact
-
-For questions regarding this reproducibility package, please contact the corresponding author.
-
----
-
-*This package was prepared in response to JCIM editorial requirements for Data and Software Availability.*
+This package is released under CC BY 4.0. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "release": {
+    "version": "2.0.0",
+    "title": "Free-Energy and Position-Dependent Diffusion Profiles Shape Passive Permeation of a Semisynthetic Naphthoquinone across a Model Lipid Bilayer",
+    "journal": "The Journal of Physical Chemistry B",
+    "zenodo_concept_doi": "10.5281/zenodo.19422534"
+  },
+  "system": {
+    "total_atoms": 51966,
+    "cnfd_atoms": 28,
+    "cnfd_net_charge": 0.0,
+    "lipids": {"POPC": 80, "POPE": 40, "CHL1": 42, "PSM": 14},
+    "tip3_water": 10426,
+    "potassium": 27,
+    "chloride": 27
+  },
+  "protocol": {
+    "gromacs": "2024.3",
+    "lipid_force_field": "CHARMM36",
+    "ligand_parameters": "CGenFF-derived",
+    "water_model": "TIP3P",
+    "windows": 46,
+    "replicas": 3,
+    "production_ns_per_window": 20.0,
+    "segment_ns": 10.0,
+    "pull_k_kj_mol_nm2": 1000.0,
+    "temperature_states": 9,
+    "temperature_low_k": 310.15,
+    "temperature_high_k": 374.15
+  },
+  "cnfd": {
+    "pmf_interfacial_min_kj_mol": -4.66,
+    "pmf_center_kj_mol": 12.36,
+    "peff_primary_cm_s": 0.0908574351,
+    "peff_pacf_sensitivity_cm_s": 0.113624893,
+    "pmf_rmsd_full_mean_kj_mol": 1.3372,
+    "pmf_rmsd_full_sample_sd_kj_mol": 0.0682,
+    "core_resistance_replica_mean_pct": 80.488,
+    "core_resistance_replica_sample_sd_pct": 2.268
+  },
+  "comparators": {
+    "LAP": {"primary_cm_s": 0.106, "pacf_sensitivity_cm_s": 0.0524},
+    "PLU": {"primary_cm_s": 2.35, "pacf_sensitivity_cm_s": 2.88}
+  },
+  "publication_policy": {
+    "raw_trajectories": "available_on_request",
+    "submission_documents": "not_in_repository",
+    "legacy_rnemd": "excluded",
+    "legacy_msd": "excluded"
+  }
+}

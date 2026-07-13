@@ -1,0 +1,27 @@
+compound	feature_set	method	penalty	boundary_index	boundary_z_nm	bootstrap_recurrence	classification
+CNFD	F1_primitives_primary	PELT	3	19	2.665876	1	robust
+CNFD	F1_primitives_primary	PELT	3	25	2.03992817	1	robust
+CNFD	F1_primitives_primary	PELT	3	36	0.962659665	1	robust
+CNFD	F1_primitives_primary	PELT	3	41	0.467494	1	robust
+CNFD	F1_primitives_primary	Dynp	3	19	2.665876		complementary-method
+CNFD	F1_primitives_primary	Dynp	3	25	2.03992817		complementary-method
+CNFD	F1_primitives_primary	Dynp	3	36	0.962659665		complementary-method
+CNFD	F1_primitives_primary	Dynp	3	41	0.467494		complementary-method
+LAP	F1_primitives_primary	PELT	5	24	2.13325333	1	robust
+LAP	F1_primitives_primary	PELT	5	36	0.972904035	1	robust
+LAP	F1_primitives_primary	PELT	5	40	0.587326315	1	robust
+LAP	F1_primitives_primary	Dynp	5	24	2.13325333		complementary-method
+LAP	F1_primitives_primary	Dynp	5	36	0.972904035		complementary-method
+LAP	F1_primitives_primary	Dynp	5	40	0.587326315		complementary-method
+PLU	F1_primitives_primary	PELT	10	28	1.732212805	1	robust
+PLU	F1_primitives_primary	PELT	10	39	0.670202895	1	robust
+PLU	F1_primitives_primary	Dynp	10	28	1.732212805		complementary-method
+PLU	F1_primitives_primary	Dynp	10	39	0.670202895		complementary-method
+CNFD	F2_resistance_primary	PELT	5	19	2.665876	0.89	robust
+CNFD	F2_resistance_primary	PELT	5	36	0.962659665	1	robust
+CNFD	F2_resistance_primary	Dynp	5	19	2.665876		complementary-method
+CNFD	F2_resistance_primary	Dynp	5	36	0.962659665		complementary-method
+LAP	F2_resistance_primary	PELT	8	38	0.77387026	1	robust
+LAP	F2_resistance_primary	Dynp	8	38	0.77387026		complementary-method
+PLU	F2_resistance_primary	PELT	8	28	1.732212805	1	robust
+PLU	F2_resistance_primary	Dynp	8	28	1.732212805		complementary-method

@@ -1,0 +1,7 @@
+compound	feature_set	status	selected_penalty	n_selected_boundaries	mean_bootstrap_recurrence	min_bootstrap_recurrence	reason
+CNFD	F1_primitives_primary	ROBUST_BOUNDARIES_PRESENT	3	4	1	1	Penalty selected by bootstrap recurrence, then minimum recurrence, then parsimony.
+LAP	F1_primitives_primary	ROBUST_BOUNDARIES_PRESENT	5	3	1	1	Penalty selected by bootstrap recurrence, then minimum recurrence, then parsimony.
+PLU	F1_primitives_primary	ROBUST_BOUNDARIES_PRESENT	10	2	1	1	Penalty selected by bootstrap recurrence, then minimum recurrence, then parsimony.
+CNFD	F2_resistance_primary	ROBUST_BOUNDARIES_PRESENT	5	2	0.945	0.89	Penalty selected by bootstrap recurrence, then minimum recurrence, then parsimony.
+LAP	F2_resistance_primary	ROBUST_BOUNDARIES_PRESENT	8	1	1	1	Penalty selected by bootstrap recurrence, then minimum recurrence, then parsimony.
+PLU	F2_resistance_primary	ROBUST_BOUNDARIES_PRESENT	8	1	1	1	Penalty selected by bootstrap recurrence, then minimum recurrence, then parsimony.

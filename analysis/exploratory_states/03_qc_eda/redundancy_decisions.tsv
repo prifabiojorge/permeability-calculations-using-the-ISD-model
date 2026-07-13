@@ -1,0 +1,16 @@
+feature_a	feature_b	spearman_rho	abs_spearman_rho	decision	rationale
+pmf_kj_mol	log10_d_hummer_cm2_s	0.06509067579	0.06509067579	retain	below redundancy threshold
+pmf_kj_mol	log10_resistance_hummer_s_cm2	0.711248456	0.711248456	retain-with-monitoring	strong but sub-threshold association; retained only when not mathematically dependent
+pmf_kj_mol	hydrating_water_oxygen_0p35nm	0.1247823731	0.1247823731	retain	below redundancy threshold
+pmf_kj_mol	membrane_lipid_residues_0p45nm	-0.02766784678	0.02766784678	retain	below redundancy threshold
+pmf_kj_mol	orientation_axis_abs_cos_z	-0.008650902192	0.008650902192	retain	below redundancy threshold
+log10_d_hummer_cm2_s	log10_resistance_hummer_s_cm2	-0.5257186824	0.5257186824	retain	below redundancy threshold
+log10_d_hummer_cm2_s	hydrating_water_oxygen_0p35nm	0.7202899805	0.7202899805	retain-with-monitoring	strong but sub-threshold association; retained only when not mathematically dependent
+log10_d_hummer_cm2_s	membrane_lipid_residues_0p45nm	-0.7646852766	0.7646852766	retain-with-monitoring	strong but sub-threshold association; retained only when not mathematically dependent
+log10_d_hummer_cm2_s	orientation_axis_abs_cos_z	-0.5279242173	0.5279242173	retain	below redundancy threshold
+log10_resistance_hummer_s_cm2	hydrating_water_oxygen_0p35nm	-0.3372457694	0.3372457694	retain	below redundancy threshold
+log10_resistance_hummer_s_cm2	membrane_lipid_residues_0p45nm	0.4874186668	0.4874186668	retain	below redundancy threshold
+log10_resistance_hummer_s_cm2	orientation_axis_abs_cos_z	0.2456979513	0.2456979513	retain	below redundancy threshold
+hydrating_water_oxygen_0p35nm	membrane_lipid_residues_0p45nm	-0.904979858	0.904979858	separate-primary-and-contact-sensitivity	water and lipid contacts are complementary structural observables but would double-weight the same desolvation/embedding axis; hydration is primary and contacts are substituted in sensitivity sets
+hydrating_water_oxygen_0p35nm	orientation_axis_abs_cos_z	-0.5599383519	0.5599383519	retain	below redundancy threshold
+membrane_lipid_residues_0p45nm	orientation_axis_abs_cos_z	0.4153472443	0.4153472443	retain	below redundancy threshold

@@ -1,0 +1,15 @@
+feature_set	scaler	component	explained_variance_ratio	cumulative_explained_variance_ratio
+F1_primitives_primary	robust	PC1	0.6755833777	0.6755833777
+F1_primitives_primary	robust	PC2	0.2527875982	0.9283709759
+F1_primitives_primary	robust	PC3	0.05526355634	0.9836345322
+F1_primitives_primary	robust	PC4	0.01636546779	1
+F1_primitives_primary	standard	PC1	0.5733398559	0.5733398559
+F1_primitives_primary	standard	PC2	0.2497206624	0.8230605183
+F1_primitives_primary	standard	PC3	0.1198432675	0.9429037858
+F1_primitives_primary	standard	PC4	0.05709621421	1
+F2_resistance_primary	robust	PC1	0.6115047302	0.6115047302
+F2_resistance_primary	robust	PC2	0.3176126097	0.9291173399
+F2_resistance_primary	robust	PC3	0.07088266012	1
+F2_resistance_primary	standard	PC1	0.6206720623	0.6206720623
+F2_resistance_primary	standard	PC2	0.2583240452	0.8789961074
+F2_resistance_primary	standard	PC3	0.1210038926	1

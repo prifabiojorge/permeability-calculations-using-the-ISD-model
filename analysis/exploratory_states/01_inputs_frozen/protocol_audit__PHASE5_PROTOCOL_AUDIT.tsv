@@ -1,0 +1,12 @@
+compound	field	value	unit	source	status
+CNFD	production_nsteps_per_segment	5000000	steps	repository/inputs\gromacs\umbrella_prod_0.mdp	verified
+CNFD	dt	0.002	ps	repository/inputs\gromacs\umbrella_prod_0.mdp	verified
+CNFD	sim_temp_low	310.15	K	repository/inputs\gromacs\umbrella_prod_0.mdp	verified
+CNFD	sim_temp_high	374.15	K	repository/inputs\gromacs\umbrella_prod_0.mdp	verified
+CNFD	temperature_lambdas	0.0 0.125 0.25 0.375 0.5 0.625 0.75 0.875 1.0	dimensionless	repository/inputs\gromacs\umbrella_prod_0.mdp	verified
+CNFD	tc_grps	System	group	repository/inputs\gromacs\umbrella_prod_0.mdp	verified
+CNFD	production_20ns_analysis_artifact	present	boolean	repository/CNFD_JCIM_Reproducibility_20260323\02_system_prep\charmm-gui-6628014308\gromacs\replica1\pullf_files_20ns.dat	verified
+LAP	replicas	3	count	repository/fase-reviewers-correcoes\b-lapachone\phase3_lap_analysis\reviewer_ready\lap_phase3_key_results.tsv	verified
+LAP	windows_total	138	count	repository/fase-reviewers-correcoes\b-lapachone\phase3_lap_analysis\reviewer_ready\lap_phase3_key_results.tsv	verified
+PLU	replicas	3	count	repository/fase-reviewers-correcoes\plumbagin\phase3_plu_analysis\reviewer_ready\plu_phase3_key_results.tsv	verified
+PLU	windows_total	138	count	repository/fase-reviewers-correcoes\plumbagin\phase3_plu_analysis\reviewer_ready\plu_phase3_key_results.tsv	verified

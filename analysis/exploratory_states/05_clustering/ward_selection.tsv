@@ -1,0 +1,2 @@
+selected_k	status	reason
+3	STABLE_CANDIDATE	Smallest k satisfying silhouette >= 0.25, median ARI >= 0.75, and median consensus >= 0.70.

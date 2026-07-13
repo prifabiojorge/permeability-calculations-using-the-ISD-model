@@ -1,0 +1,7 @@
+feature	transform	raw_skewness	transformed_skewness	rationale	status
+pmf_kj_mol	none	0.452308147	0.452308147	already logarithmic, signed free energy, or bounded orientation	PASS
+log10_d_hummer_cm2_s	none	0.107978269	0.107978269	already logarithmic, signed free energy, or bounded orientation	PASS
+log10_resistance_hummer_s_cm2	none	1.064443783	1.064443783	already logarithmic, signed free energy, or bounded orientation	PASS
+hydrating_water_oxygen_0p35nm	none	-0.2138403137	-0.2138403137	count skewness did not justify log1p	PASS
+membrane_lipid_residues_0p45nm	none	0.3604687994	0.3604687994	count skewness did not justify log1p	PASS
+orientation_axis_abs_cos_z	none	0.7601324707	0.7601324707	already logarithmic, signed free energy, or bounded orientation	PASS

@@ -1,0 +1,10 @@
+compound	boundary_index	boundary_z_nm	f1_boundary_index	f1_boundary_z_nm	f2_boundary_index	f2_boundary_z_nm	f1_f2_abs_difference_nm	classification	ward_local_support	source
+CNFD	19	2.665876	19	2.665876	19	2.665876	0	direct_f1_f2	False	F1+F2
+CNFD	25	2.03992817	25	2.03992817				suggestive	False	F1_only
+CNFD	36	0.962659665	36	0.962659665	36	0.962659665	0	direct_f1_f2	False	F1+F2
+CNFD	41	0.467494	41	0.467494				cluster_supported	True	F1_only
+LAP	24	2.13325333	24	2.13325333				cluster_supported	True	F1_only
+LAP	36	0.972904035	36	0.972904035				cluster_supported	True	F1_only
+LAP	40	0.6805982875	40	0.587326315	38	0.77387026	0.186543945	direct_f1_f2	False	F1+F2
+PLU	28	1.732212805	28	1.732212805	28	1.732212805	0	direct_f1_f2	False	F1+F2
+PLU	39	0.670202895	39	0.670202895				suggestive	False	F1_only

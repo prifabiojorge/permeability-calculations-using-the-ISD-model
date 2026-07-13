@@ -1,0 +1,20 @@
+field	unit	role	primary_feature_sets	description
+compound	categorical	metadata		CNFD, LAP, or PLU; never a clustering feature.
+window	integer	metadata		Original umbrella-window identifier.
+z_nm	nm	metadata		PBC-aware absolute membrane distance. Used to order and interpret states, excluded from primary clustering.
+pmf_source_z_nm	nm	provenance		Coordinate actually used for PMF interpolation. It equals z_nm except for documented profile-edge clipping.
+profile_edge_clipped	boolean	provenance		True only when z_nm lies within 0.025 nm of a frozen profile boundary and is clipped rather than extrapolated.
+max_profile_edge_offset_nm	nm	provenance		Largest absolute z_nm-to-profile-coordinate offset used across PMF and diffusion interpolation.
+pmf_kj_mol	kJ/mol	mechanistic	F1_primitives	Bulk-normalized PMF interpolated from the harmonized Phase 5 profile.
+d_hummer_cm2_s	cm2/s	mechanistic		Numerical-ACF/Hummer diffusion coefficient, retained in raw units for traceability.
+log10_d_hummer_cm2_s	log10(cm2/s)	mechanistic	F1_primitives	Log-transformed primary diffusion coefficient.
+d_pacf_cm2_s	cm2/s	sensitivity		Fitted-PACF/Hummer diffusion coefficient for sensitivity analysis only.
+log10_d_pacf_cm2_s	log10(cm2/s)	sensitivity		Log-transformed fitted-PACF diffusion coefficient.
+log10_resistance_hummer_s_cm2	log10(s/cm2)	mechanistic	F2_resistance	Local ISD resistance integrand from PMF and primary diffusion; never used with PMF plus log D in F1.
+log10_resistance_pacf_s_cm2	log10(s/cm2)	sensitivity		Local ISD resistance integrand using fitted-PACF diffusion.
+hydrating_water_oxygen_0p35nm	count	mechanistic	F1_primitives;F2_resistance;F3_structural	PBC-aware mean count of water oxygens within 0.35 nm of ligand oxygens.
+membrane_lipid_residues_0p45nm	count	mechanistic	F1_primitives;F2_resistance;F3_structural	PBC-aware mean count of lipid residues within 0.45 nm of the ligand.
+orientation_axis_abs_cos_z	dimensionless	mechanistic	F1_primitives;F2_resistance;F3_structural	Absolute cosine between ligand principal axis and membrane normal.
+*_sd	original_unit	uncertainty_only		Across-replica variability; not used in primary state discovery.
+*_sem	original_unit	uncertainty_only		Across-replica standard error; not used in primary state discovery.
+peff_cm_s	cm/s	forbidden_feature		Integrated compound-level outcome. Never included in a state-discovery feature matrix.
