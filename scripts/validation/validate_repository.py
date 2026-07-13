@@ -84,8 +84,8 @@ def molecules(path: Path) -> dict[str, int]:
 
 def check_contract(contract: dict[str, object]) -> None:
     release = contract["release"]
-    if release["version"] != "2.0.0":
-        fail("Release contract version must be 2.0.0")
+    if release["version"] != "2.0.1":
+        fail("Release contract version must be 2.0.1")
     if "Free-Energy and Position-Dependent Diffusion Profiles" not in release["title"]:
         fail("Release title is not the frozen manuscript title")
     print("ARCHITECT_CONTRACT=PASS")
@@ -112,6 +112,7 @@ def check_protocol(contract: dict[str, object]) -> None:
     expected = {
         "dt": "0.002",
         "nsteps": "5000000",
+        "nstexpanded": "1000",
         "sim-temp-low": str(protocol["temperature_low_k"]),
         "sim-temp-high": str(protocol["temperature_high_k"]),
         "pull-coord1-k": str(int(protocol["pull_k_kj_mol_nm2"])),
