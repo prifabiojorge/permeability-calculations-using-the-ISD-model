@@ -92,7 +92,7 @@ See [reproducibility instructions](docs/REPRODUCIBILITY.md) and the [data dictio
 
 ## Data Availability
 
-Production trajectories are available from the corresponding author upon reasonable request because of file-size constraints. No proprietary or restricted data were used. The Zenodo concept DOI for this repository is [10.5281/zenodo.19422534](https://doi.org/10.5281/zenodo.19422534); the exact DOI for `v2.0.0` is recorded in the corresponding GitHub release after archival.
+Production trajectories are available from the corresponding author upon reasonable request because of file-size constraints. No proprietary or restricted data were used. The Zenodo concept DOI for this repository is [10.5281/zenodo.19422534](https://doi.org/10.5281/zenodo.19422534); the version-specific DOI is recorded in the matching GitHub release after archival.
 
 ## License and Citation
 

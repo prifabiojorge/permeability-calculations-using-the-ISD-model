@@ -13,6 +13,7 @@ nstxout-compressed      = 1000
 
 ; === SIMULATED TEMPERING (GROMACS 2024.3) ===
 simulated-tempering     = yes
+nstexpanded             = 1000
 
 ; Temperaturas mínima e máxima (OBRIGATÓRIO)
 sim-temp-low            = 310.15
