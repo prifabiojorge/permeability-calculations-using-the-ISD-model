@@ -4,6 +4,10 @@
 *.cpt
 *.edr
 *.tpr
+*.gbw
+*.hess
+*.engrad
+*.opt
 
 # Exclude execution logs (can be regenerated)
 *.log
@@ -18,6 +22,21 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Local research-workspace material; release assets are copied by the harness.
+/fase-reviewers-correcoes/
+/memoria/
+/CNFD_JCIM_Reproducibility_20260323/
+/temp_check/
+/.agents/
+/.vscode/
+/.roomodes
+/*.docx
+/*.pptx
+/*.pdf
+
+# Release-harness scratch state is private and machine-specific.
+/release-harness/
 
 # Exclude intermediate/temporary data files (keep processed .dat files)
 *_raw.dat

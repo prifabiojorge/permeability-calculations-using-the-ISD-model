@@ -1,0 +1,10 @@
+compound	boundary_z_nm	classification	pmf_nearest_local_extremum_z_nm	pmf_extremum_type	pmf_extremum_distance_nm	log10_d_nearest_local_extremum_z_nm	log10_d_extremum_type	log10_d_extremum_distance_nm	largest_hydration_step_z_nm	largest_hydration_step_distance_nm	nearest_hummer_pacf_status	nearest_hummer_pacf_displacement_nm
+CNFD	2.665876	direct_f1_f2	2.50104283	maximum	0.16483317	2.18580933	minimum	0.48006667	2.24270433	0.42317167	PASS	0
+CNFD	2.03992817	suggestive	2.50104283	maximum	0.46111466	1.99282167	maximum	0.0471065	2.24270433	0.20277616	PASS	0
+CNFD	0.962659665	direct_f1_f2	1.50440833	minimum	0.541748665	0.9060555	minimum	0.056604165	2.24270433	1.280044665	PASS	0.105162085
+CNFD	0.467494	cluster_supported	1.50440833	minimum	1.03691433	0.52587883	minimum	0.05838483	2.24270433	1.77521033	PASS	0
+LAP	2.13325333	cluster_supported	2.50302	maximum	0.36976667	2.18295561	maximum	0.04970228	2.13325333	0	PASS	0
+LAP	0.972904035	cluster_supported	1.61305596	minimum	0.640151925	1.12401053	maximum	0.151106495	2.13325333	1.160349295	PASS	0.10071316
+LAP	0.6805982875	direct_f1_f2	1.61305596	minimum	0.9324576725	0.72504789	minimum	0.0444496025	2.13325333	1.452655042	PASS	0.10363956
+PLU	1.732212805	direct_f1_f2	1.30025667	minimum	0.431956135	1.78619035	minimum	0.053977545	3.150790085	1.41857728	SENSITIVE	0.20265632
+PLU	0.670202895	suggestive	0.30320649	maximum	0.366996405	0.61572912	minimum	0.054473775	3.150790085	2.48058719	SENSITIVE	1.26466623

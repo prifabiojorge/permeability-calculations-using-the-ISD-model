@@ -1,0 +1,23 @@
+name: Validate processed-data release
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  canonical-analysis:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r requirements.txt
+      - run: python scripts/analysis/30_calculate_peff.py --output /tmp/peff.tsv
+      - run: python scripts/analysis/40_reviewer_metric_audit.py --output /tmp/metrics.tsv
+      - run: python scripts/analysis/50_validate_exploratory_states.py
+      - run: python scripts/validation/validate_repository.py

@@ -1,0 +1,7 @@
+compound	feature	n_flags	window_min	window_max
+CNFD	log10_resistance_hummer_s_cm2	6	40	45
+CNFD	pmf_kj_mol	4	42	45
+LAP	log10_resistance_hummer_s_cm2	5	41	45
+LAP	pmf_kj_mol	5	41	45
+PLU	orientation_axis_abs_cos_z	1	34	34
+PLU	pmf_kj_mol	3	32	34

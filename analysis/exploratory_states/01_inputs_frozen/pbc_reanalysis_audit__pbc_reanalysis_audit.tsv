@@ -1,0 +1,10 @@
+compound	replica	rows	windows	frames_per_window	max_abs_center_deviation_nm	observable_mismatches	status
+CNFD	1	920	46	20	0.0407	0	PASS
+CNFD	2	920	46	20	0.0423	0	PASS
+CNFD	3	920	46	20	0.0489	0	PASS
+LAP	1	874	46	19	0.0678	0	PASS
+LAP	2	874	46	19	0.0463	0	PASS
+LAP	3	874	46	19	0.0533	0	PASS
+PLU	1	874	46	19	0.0414	0	PASS
+PLU	2	874	46	19	0.0404	0	PASS
+PLU	3	874	46	19	0.0429	0	PASS

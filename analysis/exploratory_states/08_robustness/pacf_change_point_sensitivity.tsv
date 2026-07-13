@@ -1,0 +1,10 @@
+compound	selected_penalty	hummer_boundary_index	hummer_boundary_z_nm	pacf_nearest_boundary_z_nm	abs_difference_nm	status	note
+CNFD	3	19	2.665876	2.665876	0	PASS	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.
+CNFD	3	25	2.03992817	2.03992817	0	PASS	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.
+CNFD	3	36	0.962659665	1.06782175	0.105162085	PASS	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.
+CNFD	3	41	0.467494	0.467494	0	PASS	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.
+LAP	5	24	2.13325333	2.13325333	0	PASS	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.
+LAP	5	36	0.972904035	0.872190875	0.10071316	PASS	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.
+LAP	5	40	0.587326315	0.483686755	0.10363956	PASS	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.
+PLU	10	28	1.732212805	1.934869125	0.20265632	SENSITIVE	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.
+PLU	10	39	0.670202895	1.934869125	1.26466623	SENSITIVE	Same fixed penalty; compares diffusion-estimator sensitivity, not an independent penalty-selection procedure.

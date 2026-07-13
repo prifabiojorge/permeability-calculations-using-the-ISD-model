@@ -1,0 +1,20 @@
+scenario	ari_all	ari_target	status	note
+F1_contact	0.7853981966	0.7853981966	PASS	Hydration replaced by correlated lipid-contact count.
+F2_resistance	0.4676358333	0.4676358333	SENSITIVE	Derived-resistance formulation replaces PMF plus log D.
+F2_contact	0.4889818139	0.4889818139	SENSITIVE	Derived resistance plus lipid contacts.
+F1_standard_scaler	0.6335683088	0.6335683088	SENSITIVE	Scaling sensitivity.
+F1_pacf	0.8045036203	0.8045036203	PASS	Primary Hummer log D replaced by fitted-PACF log D.
+leave_one_compound_CNFD	0.6555334622	0.6055861288	SENSITIVE	Ward fit excludes this compound; ARI target is the held-out compound.
+leave_one_compound_LAP	0.8270425524	0.8012253721	PASS	Ward fit excludes this compound; ARI target is the held-out compound.
+leave_one_compound_PLU	0.74948035	0.9130373897	PASS	Ward fit excludes this compound; ARI target is the held-out compound.
+exclude_outermost_windows	0.8483957145	1	PASS	Ward fit excludes window 0 and 45; ARI target is the excluded endpoints.
+leave_one_replica_CNFD_1	0.7624741014	0.582339327	SENSITIVE	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+leave_one_replica_CNFD_2	0.8173574848	0.6773492103	PASS	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+leave_one_replica_CNFD_3	0.7997158001	0.5636228966	SENSITIVE	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+leave_one_replica_LAP_1	0.848599532	0.8750113214	PASS	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+leave_one_replica_LAP_2	0.7804758641	0.9357335185	PASS	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+leave_one_replica_LAP_3	0.8045036203	0.9357335185	PASS	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+leave_one_replica_PLU_1	0.8045036203	1	PASS	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+leave_one_replica_PLU_2	0.7804758641	0.9130373897	PASS	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+leave_one_replica_PLU_3	0.8045036203	1	PASS	Structural descriptors recomputed after omitting one replica; PMF/D remain frozen compound profiles.
+ward_block_bootstrap	0.7803117376	0.7803117376	PASS	Round D contiguous-window bootstrap median ARI; not a second clustering fit.

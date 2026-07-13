@@ -1,0 +1,49 @@
+compound	method	metric	value	unit	interpretation
+CNFD	hummer	pmf_min_kj_mol	-4.66251053	kJ/mol	primary numerical ACF/Hummer
+CNFD	hummer	pmf_min_z_nm	1.49625000	nm	primary numerical ACF/Hummer
+CNFD	hummer	pmf_center_kj_mol	12.36383614	kJ/mol	primary numerical ACF/Hummer
+CNFD	hummer	d_min_10e-5_cm2_s	0.02790000	10^-5 cm2/s	primary numerical ACF/Hummer
+CNFD	hummer	d_min_z_nm	2.20280000	nm	primary numerical ACF/Hummer
+CNFD	hummer	resistance_total_s_cm	1.10062507e+01	s/cm	primary numerical ACF/Hummer
+CNFD	hummer	peff_cm_s	9.08574615e-02	cm/s	primary numerical ACF/Hummer
+CNFD	hummer	integration_z_range_nm	0.040600-4.488750	nm	primary numerical ACF/Hummer
+CNFD	pacf	pmf_min_kj_mol	-4.66251053	kJ/mol	fitted-PACF Hummer sensitivity
+CNFD	pacf	pmf_min_z_nm	1.49625000	nm	fitted-PACF Hummer sensitivity
+CNFD	pacf	pmf_center_kj_mol	12.36383614	kJ/mol	fitted-PACF Hummer sensitivity
+CNFD	pacf	d_min_10e-5_cm2_s	0.04510000	10^-5 cm2/s	fitted-PACF Hummer sensitivity
+CNFD	pacf	d_min_z_nm	2.31750000	nm	fitted-PACF Hummer sensitivity
+CNFD	pacf	resistance_total_s_cm	8.80088582e+00	s/cm	fitted-PACF Hummer sensitivity
+CNFD	pacf	peff_cm_s	1.13624926e-01	cm/s	fitted-PACF Hummer sensitivity
+CNFD	pacf	integration_z_range_nm	0.022500-4.488750	nm	fitted-PACF Hummer sensitivity
+LAP	hummer	pmf_min_kj_mol	-9.97119861	kJ/mol	primary numerical ACF/Hummer
+LAP	hummer	pmf_min_z_nm	1.61000000	nm	primary numerical ACF/Hummer
+LAP	hummer	pmf_center_kj_mol	14.39173472	kJ/mol	primary numerical ACF/Hummer
+LAP	hummer	d_min_10e-5_cm2_s	0.17438381	10^-5 cm2/s	primary numerical ACF/Hummer
+LAP	hummer	d_min_z_nm	0.74250000	nm	primary numerical ACF/Hummer
+LAP	hummer	resistance_total_s_cm	9.42756365e+00	s/cm	primary numerical ACF/Hummer
+LAP	hummer	peff_cm_s	1.06071944e-01	cm/s	primary numerical ACF/Hummer
+LAP	hummer	integration_z_range_nm	0.022500-4.522500	nm	primary numerical ACF/Hummer
+LAP	pacf	pmf_min_kj_mol	-9.97119861	kJ/mol	fitted-PACF Hummer sensitivity
+LAP	pacf	pmf_min_z_nm	1.61000000	nm	fitted-PACF Hummer sensitivity
+LAP	pacf	pmf_center_kj_mol	14.39173472	kJ/mol	fitted-PACF Hummer sensitivity
+LAP	pacf	d_min_10e-5_cm2_s	0.06030591	10^-5 cm2/s	fitted-PACF Hummer sensitivity
+LAP	pacf	d_min_z_nm	2.40750000	nm	fitted-PACF Hummer sensitivity
+LAP	pacf	resistance_total_s_cm	1.90826480e+01	s/cm	fitted-PACF Hummer sensitivity
+LAP	pacf	peff_cm_s	5.24036286e-02	cm/s	fitted-PACF Hummer sensitivity
+LAP	pacf	integration_z_range_nm	0.022500-4.522500	nm	fitted-PACF Hummer sensitivity
+PLU	hummer	pmf_min_kj_mol	-11.55990601	kJ/mol	primary numerical ACF/Hummer
+PLU	hummer	pmf_min_z_nm	1.24200000	nm	primary numerical ACF/Hummer
+PLU	hummer	pmf_center_kj_mol	-2.18525434	kJ/mol	primary numerical ACF/Hummer
+PLU	hummer	d_min_10e-5_cm2_s	0.04339600	10^-5 cm2/s	primary numerical ACF/Hummer
+PLU	hummer	d_min_z_nm	0.60750000	nm	primary numerical ACF/Hummer
+PLU	hummer	resistance_total_s_cm	4.25128322e-01	s/cm	primary numerical ACF/Hummer
+PLU	hummer	peff_cm_s	2.35223096e+00	cm/s	primary numerical ACF/Hummer
+PLU	hummer	integration_z_range_nm	0.022500-4.522500	nm	primary numerical ACF/Hummer
+PLU	pacf	pmf_min_kj_mol	-11.55990601	kJ/mol	fitted-PACF Hummer sensitivity
+PLU	pacf	pmf_min_z_nm	1.24200000	nm	fitted-PACF Hummer sensitivity
+PLU	pacf	pmf_center_kj_mol	-2.18525434	kJ/mol	fitted-PACF Hummer sensitivity
+PLU	pacf	d_min_10e-5_cm2_s	0.05350100	10^-5 cm2/s	fitted-PACF Hummer sensitivity
+PLU	pacf	d_min_z_nm	0.60750000	nm	fitted-PACF Hummer sensitivity
+PLU	pacf	resistance_total_s_cm	3.47395052e-01	s/cm	fitted-PACF Hummer sensitivity
+PLU	pacf	peff_cm_s	2.87856720e+00	cm/s	fitted-PACF Hummer sensitivity
+PLU	pacf	integration_z_range_nm	0.022500-4.522500	nm	fitted-PACF Hummer sensitivity

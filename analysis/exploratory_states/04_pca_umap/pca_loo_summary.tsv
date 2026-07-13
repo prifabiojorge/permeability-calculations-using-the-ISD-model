@@ -1,0 +1,15 @@
+feature_set	scaler	component	mean_abs_cosine	min_abs_cosine	max_abs_cosine
+F1_primitives_primary	robust	PC1	0.9146552233	0.8295515729	0.9893542057
+F1_primitives_primary	robust	PC2	0.9087817636	0.82527072	0.9775057738
+F1_primitives_primary	robust	PC3	0.9712851829	0.9336660973	0.9944094344
+F1_primitives_primary	robust	PC4	0.9767449184	0.9448923597	0.9986929334
+F1_primitives_primary	standard	PC1	0.9567649362	0.9111208958	0.9913103425
+F1_primitives_primary	standard	PC2	0.9116688258	0.8096904571	0.9751487643
+F1_primitives_primary	standard	PC3	0.9029391545	0.8307458004	0.9820178802
+F1_primitives_primary	standard	PC4	0.9403960533	0.9103075043	0.998147569
+F2_resistance_primary	robust	PC1	0.9210546796	0.7928315357	0.9926017023
+F2_resistance_primary	robust	PC2	0.8677474173	0.7923420097	0.9814049801
+F2_resistance_primary	robust	PC3	0.9442336707	0.8491686062	0.9991757357
+F2_resistance_primary	standard	PC1	0.9800139337	0.9575303064	0.9946775999
+F2_resistance_primary	standard	PC2	0.9650401141	0.94567035	0.99217626
+F2_resistance_primary	standard	PC3	0.983089018	0.9569732267	0.9974352074

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.gro text eol=lf
+*.ndx text eol=lf
+*.itp text eol=lf
+*.xvg text eol=lf

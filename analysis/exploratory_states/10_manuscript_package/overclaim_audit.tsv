@@ -1,0 +1,6 @@
+rule	forbidden_text	found
+model predicts new molecules	the model predicts permeability of new molecules	False
+ai validated mechanism	ai validated the mechanism	False
+cluster causes peff	the cluster causes higher p_eff	False
+accuracy was high	accuracy was high	False
+n equals 138 molecules	n = 138 molecules	False

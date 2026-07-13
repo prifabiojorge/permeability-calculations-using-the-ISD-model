@@ -1,0 +1,14 @@
+compound	feature_set	pelt_boundary_index	pelt_boundary_z_nm	dynamic_nearest_z_nm	abs_difference_nm
+CNFD	F1_primitives_primary	19	2.665876	2.665876	0
+CNFD	F1_primitives_primary	25	2.03992817	2.03992817	0
+CNFD	F1_primitives_primary	36	0.962659665	0.962659665	0
+CNFD	F1_primitives_primary	41	0.467494	0.467494	0
+LAP	F1_primitives_primary	24	2.13325333	2.13325333	0
+LAP	F1_primitives_primary	36	0.972904035	0.972904035	0
+LAP	F1_primitives_primary	40	0.587326315	0.587326315	0
+PLU	F1_primitives_primary	28	1.732212805	1.732212805	0
+PLU	F1_primitives_primary	39	0.670202895	0.670202895	0
+CNFD	F2_resistance_primary	19	2.665876	2.665876	0
+CNFD	F2_resistance_primary	36	0.962659665	0.962659665	0
+LAP	F2_resistance_primary	38	0.77387026	0.77387026	0
+PLU	F2_resistance_primary	28	1.732212805	1.732212805	0

@@ -1,0 +1,13 @@
+Plan 2 runtime lock - Round A
+python=3.12.10
+implementation=CPython
+platform=Windows-11-10.0.26200-SP0
+numpy=2.4.4 [available]
+pandas=2.2.2 [available]
+scipy=1.17.0 [available]
+scikit-learn=1.8.0 [available]
+matplotlib=3.10.8 [available]
+seaborn=0.13.2 [available]
+umap-learn=0.5.12 [available]
+ruptures=1.1.10 [available]
+hdbscan=0.8.44 [available]

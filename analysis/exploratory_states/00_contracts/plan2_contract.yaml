@@ -1,0 +1,35 @@
+plan_id: PLAN2_MECHANISTIC_STATES
+purpose: exploratory_unsupervised_mechanistic_state_discovery
+scope:
+  compounds: [CNFD, LAP, PLU]
+  molecular_sample_size: 3
+  compound_window_rows: 138
+  replica_window_rows: 414
+  windows_per_compound: 46
+  replicas_per_compound: 3
+physics:
+  temperature_k: 310.15
+  gas_constant_kj_mol_k: 0.008314462618
+  primary_diffusion_estimator: numerical_acf_hummer
+  sensitivity_diffusion_estimator: fitted_pacf_hummer
+  coordinate: absolute_pbc_aware_membrane_distance_nm
+constraints:
+  prohibit_supervised_permeability_prediction: true
+  prohibit_random_window_train_test_split: true
+  exclude_z_from_primary_clustering: true
+  exclude_integrated_peff_from_features: true
+  prohibit_pmf_logd_logresistance_together_in_primary_set: true
+  umap_is_visual_diagnostic_only: true
+  profile_edge_clip_max_nm: 0.025
+feature_sets:
+  F1_primitives: [pmf_kj_mol, log10_d_hummer_cm2_s, hydrating_water_oxygen_0p35nm, membrane_lipid_residues_0p45nm, orientation_axis_abs_cos_z]
+  F2_resistance: [log10_resistance_hummer_s_cm2, hydrating_water_oxygen_0p35nm, membrane_lipid_residues_0p45nm, orientation_axis_abs_cos_z]
+  F3_structural: [hydrating_water_oxygen_0p35nm, membrane_lipid_residues_0p45nm, orientation_axis_abs_cos_z]
+future_stability_thresholds:
+  clustering_silhouette_min: 0.25
+  clustering_bootstrap_ari_median_min: 0.75
+  consensus_assignment_fraction_min: 0.70
+  change_point_bootstrap_fraction_min: 0.80
+  change_point_location_tolerance_nm: 0.20
+  consensus_feature_set_ari_min: 0.65
+random_seeds: [11, 29, 47, 71, 101]

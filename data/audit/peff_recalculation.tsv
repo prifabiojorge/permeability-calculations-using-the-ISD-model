@@ -1,0 +1,3 @@
+method	z_min_nm	z_max_nm	half_resistance_s_cm	full_resistance_s_cm	peff_cm_s
+numerical_acf_primary	0.04060000	4.48875000	5.5031269522e+00	1.1006253904e+01	9.0857435117e-02
+biexponential_pacf_sensitivity	0.02250000	4.48875000	4.4004442066e+00	8.8008884132e+00	1.1362489252e-01
