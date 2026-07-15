@@ -172,6 +172,52 @@ def check_comparators() -> None:
     print("ARCHITECT_COMPARATORS=PASS")
 
 
+def check_lipid_specific() -> None:
+    base = ROOT / "data" / "lipid_specific"
+    required = (
+        "cnfd_atom_group_contact_matrix.tsv",
+        "cnfd_conditional_minimum_distance_distributions.tsv",
+        "cnfd_contact_persistence_anchor_windows.tsv",
+        "cnfd_contact_survival.tsv",
+        "cnfd_lipid_enrichment_replica_window.tsv",
+        "cnfd_lipid_enrichment_summary.tsv",
+        "cnfd_lipid_hbond_summary.tsv",
+        "cnfd_lipid_specific_gate.tsv",
+        "cnfd_lipid_specific_sensitivity.tsv",
+    )
+    for name in required:
+        if not (base / name).is_file():
+            fail(f"Missing lipid-specific artifact: {name}")
+
+    enrichment = read_tsv(base / "cnfd_lipid_enrichment_replica_window.tsv")
+    if len(enrichment) != 3 * 46 * 4:
+        fail(f"Unexpected lipid-specific replica-window row count: {len(enrichment)}")
+    replicas = {int(row["replica"]) for row in enrichment}
+    windows = {int(row["window"]) for row in enrichment}
+    species = {row["species"] for row in enrichment}
+    if replicas != {1, 2, 3} or windows != set(range(46)):
+        fail("Lipid-specific enrichment must cover three replicas and 46 windows")
+    if species != {"POPC", "POPE", "CHL1", "PSM"}:
+        fail(f"Unexpected lipid species: {sorted(species)}")
+
+    gate = read_tsv(base / "cnfd_lipid_specific_gate.tsv")
+    if len(gate) != 4 or any(row["specific_association_gate"] != "False" for row in gate):
+        fail("Published lipid-specific gate must retain the audited NOT_DEMONSTRATED result")
+    report = (base / "cnfd_lipid_specific_gate_report.md").read_text(encoding="utf-8")
+    if "ARCHITECT_SPECIFIC_ASSOCIATION=NOT_DEMONSTRATED" not in report:
+        fail("Lipid-specific gate report is inconsistent with the machine-readable result")
+
+    figures = ROOT / "figures" / "supplementary"
+    for name in (
+        "Figure_S9_CNFD_lipid_specific_contacts.png",
+        "CNFD_lipid_contact_survival_diagnostic.png",
+        "CNFD_atom_group_contact_heatmap.png",
+    ):
+        if not (figures / name).is_file():
+            fail(f"Missing lipid-specific figure: {name}")
+    print("ARCHITECT_LIPID_SPECIFIC=PASS")
+
+
 def check_hygiene() -> None:
     files = [path for path in ROOT.rglob("*") if path.is_file() and ".git" not in path.parts]
     too_large = [path.relative_to(ROOT) for path in files if path.stat().st_size > 25 * 1024 * 1024]
@@ -197,8 +243,10 @@ def check_hygiene() -> None:
         fail("Exactly four main figure PNGs are required")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    if "10.5281/zenodo.19422534" not in readme or "10.5281/zenodo.19422534" not in citation:
-        fail("Concept DOI is missing from citation metadata")
+    if "10.5281/zenodo.19422534" not in readme or "10.5281/zenodo.21344010" not in readme:
+        fail("Concept or version-specific DOI is missing from README")
+    if "10.5281/zenodo.21344010" not in citation:
+        fail("Version-specific DOI is missing from citation metadata")
     print("ARCHITECT_HYGIENE=PASS")
 
 
@@ -212,6 +260,7 @@ def main() -> None:
     check_protocol(contract)
     check_canonical_numbers(contract)
     check_comparators()
+    check_lipid_specific()
     check_hygiene()
     print("ARCHITECT_RELEASE=PASS")
 

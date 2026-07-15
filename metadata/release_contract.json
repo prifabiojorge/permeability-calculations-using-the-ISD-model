@@ -4,7 +4,8 @@
     "version": "2.0.1",
     "title": "Free-Energy and Position-Dependent Diffusion Profiles Shape Passive Permeation of a Semisynthetic Naphthoquinone across a Model Lipid Bilayer",
     "journal": "The Journal of Physical Chemistry B",
-    "zenodo_concept_doi": "10.5281/zenodo.19422534"
+    "zenodo_concept_doi": "10.5281/zenodo.19422534",
+    "zenodo_version_doi": "10.5281/zenodo.21344010"
   },
   "system": {
     "total_atoms": 51966,

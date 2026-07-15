@@ -1,0 +1,5 @@
+species	candidate_windows	three_consecutive_windows	cutoff_direction_stable	hbond_occupancy_max	persistence_superior	localized_chemical_contact	orthogonal_evidence	specific_association_gate
+POPC	22,23,34	False	False	0	False	False	False	False
+POPE	38,39	False	False	0	False	True	True	False
+CHL1	35,36,37,40	True	False	0.0239411	True	True	True	False
+PSM		False	True	0	False	False	False	False

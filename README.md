@@ -53,6 +53,10 @@ Beta-lapachone (`LAP`) and plumbagin (`PLU`) were processed with the same 46-win
 
 CNFD and beta-lapachone reverse order between correlation-time treatments, so no rank ordering is claimed for that pair. Plumbagin remains clearly separated by its favorable central PMF and larger intrinsic lipid-phase permeability. Experimental cellular and intestinal transport reports are retained as assay-specific context, not as force-field calibration or direct experimental validation of CNFD.
 
+## Lipid-Specific Interaction Analysis
+
+CNFD contacts were additionally resolved into POPC, POPE, cholesterol, and PSM contributions and normalized by local lipid availability. None of the four species satisfied the prespecified gate for replicated, spatially continuous, cutoff-robust enrichment with orthogonal interaction evidence. The result therefore supports increasing overall lipid association toward the membrane interior without demonstrating reproducible component-selective binding. See the [analysis definitions and gate](docs/LIPID_SPECIFIC_INTERACTIONS.md) and [Figure S9](figures/supplementary/Figure_S9_CNFD_lipid_specific_contacts.png).
+
 ## Repository Layout
 
 ```text
@@ -61,8 +65,10 @@ data/audit/                  canonical P_eff and reviewer-metric outputs
 data/bootstrap/              CNFD PMF bootstrap profiles
 data/comparators/            LAP/PLU profiles and PBC-aware structural summaries
 data/diffusion/              CNFD primary and sensitivity diffusion profiles
+data/lipid_specific/         species-resolved contact, enrichment, H-bond, and persistence outputs
 data/pmf/                    three CNFD PMF replicas
 figures/main/                final Figures 1-4
+figures/supplementary/       Figure S9 and lipid-specific diagnostic panels
 inputs/                      representative GROMACS inputs, structures, and topology
 metadata/                    immutable release contract
 scripts/analysis/            canonical numerical analyses
@@ -92,7 +98,7 @@ See [reproducibility instructions](docs/REPRODUCIBILITY.md) and the [data dictio
 
 ## Data Availability
 
-Production trajectories are available from the corresponding author upon reasonable request because of file-size constraints. No proprietary or restricted data were used. The Zenodo concept DOI for this repository is [10.5281/zenodo.19422534](https://doi.org/10.5281/zenodo.19422534); the version-specific DOI is recorded in the matching GitHub release after archival.
+Production trajectories are available from the corresponding author upon reasonable request because of file-size constraints. No proprietary or restricted data were used. The Zenodo concept DOI for this repository is [10.5281/zenodo.19422534](https://doi.org/10.5281/zenodo.19422534). The archived `v2.0.1` package is available under the version-specific DOI [10.5281/zenodo.21344010](https://doi.org/10.5281/zenodo.21344010).
 
 ## License and Citation
 

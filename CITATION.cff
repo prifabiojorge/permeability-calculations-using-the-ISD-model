@@ -7,8 +7,8 @@ license: CC-BY-4.0
 repository-code: "https://github.com/prifabiojorge/permeability-calculations-using-the-ISD-model"
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.19422534
-    description: Zenodo concept DOI for all archived versions
+    value: 10.5281/zenodo.21344010
+    description: Zenodo DOI for archived version 2.0.1
 authors:
   - family-names: Ferreira
     given-names: Fábio J. N.

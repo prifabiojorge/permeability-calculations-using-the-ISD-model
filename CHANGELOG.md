@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added the PBC-aware lipid-specific CNFD contact analysis, compact enrichment,
+  hydrogen-bond, chemical-contact, persistence, and cutoff-sensitivity outputs.
+- Added Figure S9 and two diagnostic panels for species-resolved interactions.
+- Added repository gates for three-replica, 46-window lipid-specific coverage
+  and the prespecified component-selective association decision.
+- Recorded the version-specific Zenodo DOI for archived release `v2.0.1`.
+
 ## v2.0.1
 
 - Set `nstexpanded = 1000` explicitly in the simulated-tempering production template and representative window MDP.
